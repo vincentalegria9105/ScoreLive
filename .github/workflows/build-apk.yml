@@ -52,13 +52,9 @@ jobs:
           # Android 8+ uses this resource instead of ic_launcher.png.
           cat > /tmp/scorelive-foreground.svg <<'SVG'
           <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-            <defs>
-              <linearGradient id="silver" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset=".52" stop-color="#a9c3df"/><stop offset="1" stop-color="#eef6ff"/></linearGradient>
-              <linearGradient id="gold"><stop stop-color="#fff0a8"/><stop offset=".5" stop-color="#d8a83c"/><stop offset="1" stop-color="#fff0a8"/></linearGradient>
-            </defs>
-            <path d="M330 305 L375 355 L430 320 L425 400 L599 400 L594 320 L649 355 L694 305 L678 448 L346 448 Z" fill="url(#gold)" stroke="#fff0b0" stroke-width="8" stroke-linejoin="round"/>
-            <path d="M350 690 L350 520 Q350 465 410 465 L615 465 Q680 465 680 530 L680 555 L585 555 L585 540 Q585 535 570 535 L430 535 Q420 535 420 548 L420 565 Q420 580 440 580 L575 580 Q690 580 690 680 Q690 770 590 770 L430 770 Q330 770 330 680 Z" fill="none" stroke="url(#silver)" stroke-width="58" stroke-linejoin="round"/>
-            <path d="M485 560 L485 700 L600 630 Z" fill="#27a8ff" stroke="#e3f5ff" stroke-width="10" stroke-linejoin="round"/>
+            <path d="M650 350 C620 290 560 270 470 270 L420 270 C300 270 250 340 250 420 C250 500 310 540 410 560 L540 585 C590 595 610 615 610 650 C610 690 580 715 520 715 L420 715 C350 715 320 690 300 650 L220 700 C260 780 330 820 430 820 L540 820 C660 820 730 750 730 650 C730 550 660 505 560 485 L430 460 C385 450 365 435 365 405 C365 370 395 350 450 350 L540 350 C590 350 620 370 645 405 Z" fill="#dcecff"/>
+            <path d="M330 190 L390 245 L455 205 L450 300 L574 300 L569 205 L634 245 L694 190 L675 335 L349 335 Z" fill="#e0b44c"/>
+            <path d="M485 480 L485 675 L650 575 Z" fill="#27a8ff"/>
           </svg>
           SVG
           for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
