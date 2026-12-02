@@ -119,6 +119,18 @@ async function loadSummary(force=false){
    if(!r.ok)throw Error("detail unavailable");
    const raw=await r.json(),m=raw.match||raw;
    currentSummary={...m,rosters:m.rosters||m.lineups||m.teams,plays:m.plays||m.timeline||m.events,headToHead:m.head_to_head||m.headToHead,predictor:m.prediction||m.predictions||m.odds,gameInfo:m.gameInfo||{venue:m.venue,attendance:m.attendance}};
+  }else if(currentGame?._source==="mlbstats"){
+   const r=await fetch("https://statsapi.mlb.com/api/v1.1/game/"+encodeURIComponent(id)+"/feed/live");
+   if(!r.ok)throw Error("MLB game feed unavailable");
+   const raw=await r.json(),box=raw.liveData?.boxscore||{},gameData=raw.gameData||{};
+   const sides=["home","away"].map(side=>{
+    const t=box.teams?.[side]||{},stats=Object.entries(t.teamStats||{}).flatMap(([group,values])=>Object.entries(values||{}).map(([key,value])=>({name:group+" · "+key,displayValue:String(value)})));
+    const roster=Object.values(t.players||{}).map(p=>({displayName:p.person?.fullName||"Jugador",position:{abbreviation:p.position?.abbreviation||""},jersey:p.jerseyNumber||""}));
+    return {team:{displayName:t.team?.name||side},statistics:stats,roster};
+   });
+   const plays=(raw.liveData?.plays?.allPlays||[]).map(p=>({clock:{displayValue:p.about?.inning?("Entrada "+p.about.inning):""},text:p.result?.description||p.result?.event||"",team:{displayName:p.matchup?.batter?.fullName||""}}));
+   const venue=gameData.venue||{};
+   currentSummary={boxscore:{teams:sides},probableLineups:sides.map(s=>({team:s.team,roster:s.roster})),plays:{items:plays},gameInfo:{venue:{fullName:venue.name||"Estadio no publicado",address:{city:venue.location||"",country:""}}}};
   }else{
    const url=apiBase()+"/summary?event="+encodeURIComponent(id);
    const r=await fetch(url);if(!r.ok)throw Error("summary unavailable");currentSummary=await r.json();
