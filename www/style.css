@@ -42,3 +42,7 @@
 .match-status{font-size:10px;color:var(--accent);font-weight:800;margin-top:8px;max-width:120px}
 .match-sheet .detail-tabs{margin-top:10px}
 @media(max-width:380px){.match-scoreboard{gap:6px;padding-left:0;padding-right:0}.match-logo{width:62px;height:62px}.match-center{min-width:76px}.match-team>b{font-size:11px}}
+
+.network-status{position:relative;z-index:3;text-align:center;padding:9px 12px;font-size:10px;font-weight:900;letter-spacing:.65px;border-bottom:1px solid var(--line)}
+.network-status.online{background:#10271b;color:#7be39a}.network-status.offline{background:#421b20;color:#ff9ba3}.network-status.limited{background:#392b12;color:#ffd27a}
+body.light .network-status.online{background:#e2f8e9;color:#176b35}body.light .network-status.offline{background:#ffeaec;color:#a52230}body.light .network-status.limited{background:#fff4d9;color:#805400}
