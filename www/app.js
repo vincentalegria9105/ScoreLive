@@ -25,15 +25,28 @@ const uiText={
 };
 function applyLanguage(lang){
  localStorage.setItem("sl-language",lang);document.documentElement.lang=lang;
- const t=uiText[lang]||uiText.es;
+ const t=uiText[lang]||uiText.es,english=lang==="en",portuguese=lang==="pt";
  const put=(id,value)=>{const el=$("#"+id);if(el)el.textContent=value;};
  put("navHome",t.home);put("navFavorites",t.favorites);put("navSettings",t.settings);
  put("settingsTitle",t.settingsTitle);put("appearanceTitle",t.appearance);put("accentLabel",t.accent);
  put("themeLabel",t.theme);put("languageLabel",t.language);put("supportTitle",t.support);
  put("reportTypeLabel",t.type);put("reportTextLabel",t.details);put("sendFeedback",t.send);
  put("directoryTitle",t.directory);put("feedbackHint",t.hint);
- const input=$("#favoriteSearch");if(input)input.placeholder=lang==="en"?"Search team or league…":lang==="pt"?"Buscar equipe ou liga…":"Buscar equipo o liga…";
+ const brand=document.querySelector(".brand small");if(brand)brand.textContent=english?"LIVE SPORTS":portuguese?"ESPORTES AO VIVO":"DEPORTES EN DIRECTO";
+ const eyebrow=document.querySelector(".hero .eyebrow");if(eyebrow)eyebrow.textContent=english?"SCORE CENTER":portuguese?"CENTRO DE RESULTADOS":"CENTRO DE MARCADORES";
+ const hero=document.querySelector(".hero h1");if(hero)hero.innerHTML=english?"Live every <em>game.</em>":portuguese?"Viva cada <em>jogo.</em>":"Vive cada <em>partido.</em>";
+ const heroSub=document.querySelector(".hero .muted");if(heroSub)heroSub.textContent=english?"Scores and sports coverage in one place.":portuguese?"Resultados e cobertura esportiva em um só lugar.":"Resultados y seguimiento deportivo en un solo lugar.";
+ const leagueLabel=document.querySelector('label[for="league"]');if(leagueLabel)leagueLabel.textContent=t.league;
+ const refresh=$("#refresh");if(refresh)refresh.textContent=t.refresh;
+ const live=$("#liveOnlyBtn");if(live&&!live.classList.contains("active"))live.textContent=english?"● LIVE":portuguese?"● AO VIVO":"● EN VIVO";
+ const date=$("#dateLine");if(date)date.textContent=english?"MATCHES FOR SELECTED DAY":portuguese?"JOGOS DO DIA SELECIONADO":"PARTIDOS DEL DÍA SELECCIONADO";
+ const sportLabels=english?["SOCCER","BASEBALL","NBA","EUROLEAGUE"]:portuguese?["FUTEBOL","BEISEBOL","NBA","EUROLIGA"]:["FÚTBOL","BÉISBOL","NBA","EUROLIGA"];
+ document.querySelectorAll("[data-sport] b").forEach((el,i)=>{if(sportLabels[i])el.textContent=sportLabels[i]});
+ const search=$("#favoriteSearch");if(search)search.placeholder=english?"Search team or league…":portuguese?"Buscar equipe ou liga…":"Buscar equipo o liga…";
+ const allOption=$("#favoriteLeagues option[value='all']");if(allOption)allOption.textContent=english?"All leagues":portuguese?"Todas as ligas":"Todas las ligas";
+ const note=document.querySelector(".note p");if(note)note.textContent=english?"Scores depend on data-provider availability. Lineups and advanced statistics appear when reliable data is available.":portuguese?"Os resultados dependem da disponibilidade dos provedores de dados. Escalações e estatísticas avançadas aparecem quando houver dados confiáveis.":"Los marcadores dependen de la disponibilidad de los proveedores de datos. Las alineaciones y estadísticas avanzadas se mostrarán cuando exista una fuente fiable.";
 }
+
 function sendFeedback(){
  const type=$("#feedbackType").value,detail=$("#feedbackText").value.trim();
  if(!detail){$("#feedbackText").focus();return;}
