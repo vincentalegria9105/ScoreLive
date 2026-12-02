@@ -30,7 +30,7 @@ jobs:
       - name: Generate launcher icon assets
         run: |
           mkdir -p assets
-          node -e "require('sharp')('www/icon.svg').resize(1024,1024).png().toFile('assets/icon-only.png')"
+          node -e "const sharp=require('sharp'); Promise.all([sharp('www/icon.svg').resize(1024,1024).png().toFile('assets/icon.png'),sharp('www/icon.svg').resize(1024,1024).png().toFile('assets/icon-only.png'),sharp({create:{width:1024,height:1024,channels:4,background:'#07111f'}}).png().toFile('assets/icon-background.png')]).catch(e=>{console.error(e);process.exit(1)})"
           npx capacitor-assets generate --android
       - name: Sync Capacitor
         run: npx cap sync android
