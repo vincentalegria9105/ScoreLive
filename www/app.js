@@ -107,13 +107,38 @@ function favoriteKey(t,sp,lg){return [sp,lg,String(t?.id||t?.displayName||t?.nam
 function isFav(t,sp,lg){return favorites.includes(favoriteKey(t,sp,lg))}
 function toggleFav(t,sp,lg){const k=favoriteKey(t,sp,lg);favorites=favorites.includes(k)?favorites.filter(x=>x!==k):favorites.concat(k);localStorage.setItem("sl-favorites",JSON.stringify(favorites));render();renderFavoriteCatalog()}
 function showPage(p){$("#homePage").classList.toggle("hidden",p!=="home");$("#favoritesPage").classList.toggle("hidden",p!=="favorites");document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===p));if(p==="favorites")loadFavoriteCatalog()}
-async function loadFavoriteCatalog(){
- if(favoriteCatalog.length){renderFavoriteCatalog();return}
- $("#favoriteTeams").innerHTML='<div class="loading">Buscando equipos de las ligas…</div>';
- const all=Object.entries(leagues).flatMap(([sp,arr])=>arr.map(([lg,name])=>({sp,lg,name})));
- const results=await Promise.allSettled(all.map(async x=>{const path=x.sp==="baseball"?"baseball/mlb":x.sp+"/"+x.lg;const base="https://site.api.espn.com/apis/site/v2/sports/"+path;let teams=[];try{const tr=await fetch(base+"/teams?limit=500");if(tr.ok){const td=await tr.json();teams=(td.sports?.[0]?.leagues?.[0]?.teams||td.teams||[]).map(z=>z.team||z)}}catch(e){}if(!teams.length){const r=await fetch(base+"/scoreboard?dates="+dateKey(selectedDate)+"&limit=500");if(!r.ok)return [];const d=await r.json();teams=(d.events||[]).flatMap(g=>(g.competitions?.[0]?.competitors||[]).map(t=>t.team)))}return teams.map(team=>({team,sp:x.sp,lg:x.lg,league:x.name})) }));
- favoriteCatalog=results.filter(x=>x.status==="fulfilled").flatMap(x=>x.value);
- const seen=new Set();favoriteCatalog=favoriteCatalog.filter(x=>{const k=favoriteKey(x.team,x.sp,x.lg);if(seen.has(k))return false;seen.add(k);return true});renderFavoriteCatalog();
+async function loadFavoriteCatalog() {
+  if (favoriteCatalog.length) { renderFavoriteCatalog(); return; }
+  $("#favoriteTeams").innerHTML = '<div class="loading">Buscando equipos de las ligas…</div>';
+  const all = Object.entries(leagues).flatMap(([sp, arr]) => arr.map(([lg, name]) => ({ sp, lg, name })));
+  const results = await Promise.allSettled(all.map(async (league) => {
+    const path = league.sp === "baseball" ? "baseball/mlb" : league.sp + "/" + league.lg;
+    const base = "https://site.api.espn.com/apis/site/v2/sports/" + path;
+    let teams = [];
+    try {
+      const response = await fetch(base + "/teams?limit=500");
+      if (response.ok) {
+        const data = await response.json();
+        teams = (data.sports?.[0]?.leagues?.[0]?.teams || data.teams || []).map(item => item.team || item);
+      }
+    } catch (error) {}
+    if (!teams.length) {
+      const response = await fetch(base + "/scoreboard?dates=" + dateKey(selectedDate) + "&limit=500");
+      if (!response.ok) return [];
+      const data = await response.json();
+      teams = (data.events || []).flatMap(game => (game.competitions?.[0]?.competitors || []).map(team => team.team));
+    }
+    return teams.map(team => ({ team, sp: league.sp, lg: league.lg, league: league.name }));
+  }));
+  favoriteCatalog = results.filter(result => result.status === "fulfilled").flatMap(result => result.value);
+  const seen = new Set();
+  favoriteCatalog = favoriteCatalog.filter(item => {
+    const key = favoriteKey(item.team, item.sp, item.lg);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  renderFavoriteCatalog();
 }
 function renderFavoriteCatalog(){
  const box=$("#favoriteTeams");if(!box)return;const q=($("#favoriteSearch").value||"").toLowerCase(),lg=$("#favoriteLeagues").value||"all";
