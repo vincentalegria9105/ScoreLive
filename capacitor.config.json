@@ -1,1 +1,6 @@
-{"appId":"com.scorelive.app","appName":"ScoreLive","webDir":"www","bundledWebRuntime":false}
+{
+  "appId": "com.scorelive.app",
+  "appName": "LiveScore",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
