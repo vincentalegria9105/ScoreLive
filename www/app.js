@@ -74,7 +74,7 @@ function crest(t){const logo=teamLogo(t);return logo?'<img class="crest-img" src
 function render(){
  if(!games.length){$("#games").innerHTML='<div class="empty">No hay partidos programados para esta competición en este momento.</div>';return}
  $("#games").innerHTML=games.map((g,i)=>{const c=g.competitions?.[0],cs=c?.competitors||[],home=cs.find(x=>x.homeAway==="home")||cs[0]||{},away=cs.find(x=>x.homeAway==="away")||cs[1]||{},status=g.status?.type?.shortDetail||g.status?.type?.description||"Programado";
- return '<article class="game"><div class="game-top"><span>'+esc(g.name||"Partido")+'</span><span class="status">'+esc(status)+'</span></div><div class="teams"><div class="team">'+crest(home.team)+'<span>'+esc(home.team?.displayName||"Local")+'</span></div><div class="team">'+crest(away.team)+'<span>'+esc(away.team?.displayName||"Visitante")+'</span></div><div class="score">'+(home.score??"–")+'<br>'+(away.score??"–")+'</div></div><div class="game-foot"><span>'+esc(c?.venue?.fullName||"Sede por confirmar")+'</span><button onclick="details('+i+')">DETALLES ↗</button></div></article>'}).join("")
+ return '<article class="game" role="button" tabindex="0" onclick="details('+i+')" onkeydown="if(event.key===\\'Enter\\'||event.key===\\' \\'){event.preventDefault();details('+i+')}"><div class="game-top"><span>'+esc(g.name||"Partido")+'</span><span class="status">'+esc(status)+'</span></div><div class="teams"><div class="team">'+crest(home.team)+'<span>'+esc(home.team?.displayName||"Local")+'</span></div><div class="team">'+crest(away.team)+'<span>'+esc(away.team?.displayName||"Visitante")+'</span></div><div class="score">'+(home.score??"–")+'<br>'+(away.score??"–")+'</div></div><div class="game-foot"><span>'+esc(c?.venue?.fullName||"Sede por confirmar")+'</span><span class="open-match">VER PARTIDO ↗</span></div></article>'}).join("")
 }
 function teamNames(){const c=currentGame?.competitions?.[0];return (c?.competitors||[]).map(x=>x.team?.displayName||x.team?.name||"Equipo")}
 window.details=async i=>{
@@ -112,13 +112,13 @@ function showTab(tab){
   const v=c?.venue||currentSummary.gameInfo?.venue||{};
   box.innerHTML='<h3>Estadio y sede</h3><p><b>' +esc(v.fullName||v.name||"Estadio no publicado")+'</b></p><p>'+esc([v.address?.city,v.address?.country].filter(Boolean).join(", ")||"Ubicación no disponible")+'</p><p>Asistencia: '+esc(currentSummary.gameInfo?.attendance??"No publicada")+'</p><p>Superficie: '+esc(v.grass||v.surface||"No especificada")+'</p>';
  }else if(tab==="lineups"){
-  const groups=currentSummary.rosters||currentSummary.boxscore?.players||currentSummary.lineups||[];
+  const groups=currentSummary.probableLineups||currentSummary.probable_lineups||currentSummary.rosters||currentSummary.lineups||currentSummary.boxscore?.players||[];
   box.innerHTML='<h3>Alineaciones y jugadores</h3>'+renderRoster(groups,names);
  }else if(tab==="timeline"){
   const plays=currentSummary.plays?.items||currentSummary.plays||currentSummary.commentary?.items||currentSummary.keyEvents||[];
   box.innerHTML='<h3>Minuto a minuto</h3>'+renderItems(plays,x=>[x.clock?.displayValue,x.period?.displayValue,x.type?.text,x.text,x.shortText,x.team?.displayName].filter(Boolean).join(" · "),"Todavía no hay incidencias publicadas para este encuentro.");
  }else if(tab==="h2h"){
-  const h=currentSummary.headToHead||currentSummary.previousMeetings||currentSummary.history||[];
+  const h=currentSummary.headToHead||currentSummary.head_to_head||currentSummary.previousMeetings||currentSummary.previous_meetings||currentSummary.history||currentSummary.teamHistory||[];
   box.innerHTML='<h3>Enfrentamientos directos</h3>'+renderItems(h,x=>[x.date,x.name,x.shortName,x.summary,x.competitions?.[0]?.competitors?.map(y=>y.team?.displayName+" "+(y.score??"")).join(" - ")].filter(Boolean).join(" · "),"El proveedor no ha publicado el historial directo de estos equipos para este partido.");
  }else if(tab==="prediction"){
   const p=currentSummary.predictor||currentSummary.winprobability||currentSummary.odds||currentSummary.pickcenter||[];
