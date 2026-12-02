@@ -27,7 +27,7 @@ function fillLeagues(){$("#league").innerHTML=leagues[sport].map(([v,n])=>'<opti
 function apiBase(){return "https://site.api.espn.com/apis/site/v2/sports/"+sportPath()}
 async function load(){
  const league=$("#league").value;$("#games").innerHTML='<div class="loading">Buscando marcadores…</div>';
- const url="https://site.api.espn.com/apis/site/v2/sports/"+(sport==="baseball"?"baseball/mlb":sport==="basketball"?"basketball/nba":"soccer/"+league)+"/scoreboard";
+ const url="https://site.api.espn.com/apis/site/v2/sports/"+(sport==="baseball"?"baseball/mlb":sport==="basketball"?"basketball/"+league:"soccer/"+league)+"/scoreboard";
  let loaded=false;
  try{const r=await fetch(url);if(!r.ok)throw Error("No disponible");const data=await r.json();games=data.events||[];loaded=games.length>0}catch(e){}
  // Segunda fuente independiente para MLB: StatsAPI oficial de Major League Baseball.
