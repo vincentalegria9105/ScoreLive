@@ -28,3 +28,17 @@
 .match-sheet .detail-tabs{position:sticky;top:62px;background:var(--bg);padding:10px 0;z-index:1;border-bottom:1px solid var(--line)}
 .match-sheet #tabContent{padding:12px 0 30px}
 @media(min-width:600px){.match-sheet{padding-left:28px;padding-right:28px}.match-nav{margin-left:-28px;margin-right:-28px;padding-left:28px;padding-right:28px}}
+
+/* Cabecera visual del partido: escudos centrados y marcador */
+.match-competition{text-align:center;color:var(--accent);font-size:10px;font-weight:900;letter-spacing:1.8px;margin:6px 0 18px;text-transform:uppercase}
+.match-scoreboard{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:18px 10px 24px;margin:0 auto 12px;max-width:680px;text-align:center}
+.match-team{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.match-logo{width:76px;height:76px;display:grid;place-items:center;border-radius:22px;background:var(--panel);border:1px solid var(--line);padding:10px}
+.match-logo .crest-img,.match-logo .crest-fallback{width:100%;height:100%;min-width:0;border-radius:12px;background:transparent;padding:0;font-size:19px}
+.match-team>b{font-size:13px;line-height:1.3;max-width:125px;overflow-wrap:anywhere}
+.match-center{min-width:88px}
+.match-score{font-size:clamp(25px,7vw,38px);font-weight:950;letter-spacing:1px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.match-score span{color:var(--muted);font-size:.7em;padding:0 3px}
+.match-status{font-size:10px;color:var(--accent);font-weight:800;margin-top:8px;max-width:120px}
+.match-sheet .detail-tabs{margin-top:10px}
+@media(max-width:380px){.match-scoreboard{gap:6px;padding-left:0;padding-right:0}.match-logo{width:62px;height:62px}.match-center{min-width:76px}.match-team>b{font-size:11px}}
