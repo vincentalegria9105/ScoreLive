@@ -83,13 +83,13 @@ async function loadSportScore(){
 }
 async function loadMlbStatsApi(){
  const date=dateISO(selectedDate);
- const endpoint="https://statsapi.mlb.com/api/v1/schedule?sportId=1&date="+date+"&hydrate=team,venue,linescore";
+ const endpoint="https://statsapi.mlb.com/api/v1/schedule?sportId=1&date="+date+"&hydrate=team,venue,linescore,probablePitcher";
  const r=await fetch(endpoint);if(!r.ok)throw Error("MLB StatsAPI no disponible");
  const data=await r.json(),list=(data.dates||[]).flatMap(x=>x.games||[]);
  return list.map(g=>{
   const h=g.teams?.home||{},a=g.teams?.away||{},ht=h.team||{},at=a.team||{};
-  const home={homeAway:"home",score:h.score??"–",team:{displayName:ht.name||"Local",name:ht.name,abbreviation:ht.abbreviation,logo:ht.id?"https://www.mlbstatic.com/team-logos/"+ht.id+".svg":""}};
-  const away={homeAway:"away",score:a.score??"–",team:{displayName:at.name||"Visitante",name:at.name,abbreviation:at.abbreviation,logo:at.id?"https://www.mlbstatic.com/team-logos/"+at.id+".svg":""}};
+  const home={homeAway:"home",score:h.score??"–",probablePitcher:h.probablePitcher||null,team:{displayName:ht.name||"Local",name:ht.name,abbreviation:ht.abbreviation,logo:ht.id?"https://www.mlbstatic.com/team-logos/"+ht.id+".svg":""}};
+  const away={homeAway:"away",score:a.score??"–",probablePitcher:a.probablePitcher||null,team:{displayName:at.name||"Visitante",name:at.name,abbreviation:at.abbreviation,logo:at.id?"https://www.mlbstatic.com/team-logos/"+at.id+".svg":""}};
   const state=g.status?.detailedState||g.status?.abstractGameState||"Programado";
   const inning=g.linescore?.currentInning?(" · "+(g.linescore.inningState||"") +" "+g.linescore.currentInning):"";
   const abstractState=g.status?.abstractGameState||"Preview",gameState=abstractState==="Live"?"in":abstractState==="Final"?"post":"pre";
