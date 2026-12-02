@@ -171,19 +171,45 @@ function renderPrediction(p,names){
  const homeName=home.team?.displayName||home.team?.name||names[0]||"Equipo local";
  const awayName=away.team?.displayName||away.team?.name||names[1]||"Equipo visitante";
  const safeColor=(v,fallback)=>/^([0-9a-f]{6})$/i.test(String(v||""))?"#"+v:fallback;
- const homeColor=safeColor(home.team?.color||home.team?.teamColor,"#b7f34a");
- const awayColor=safeColor(away.team?.color||away.team?.teamColor,"#4b9cff");
+ const palettes={
+  "barcelona":["#004D98","#A50044"],"atletico":["#CB3524","#FFFFFF"],
+  "real madrid":["#FFFFFF","#FEBE10"],"manchester united":["#DA291C","#000000"],
+  "manchester city":["#6CABDD","#FFFFFF"],"liverpool":["#C8102E","#00B2A9"],
+  "arsenal":["#EF0107","#FFFFFF"],"chelsea":["#034694","#FFFFFF"],
+  "tottenham":["#FFFFFF","#132257"],"bayern":["#DC052D","#0066B2"],
+  "borussia dortmund":["#FDE100","#000000"],"juventus":["#000000","#FFFFFF"],
+  "inter":["#0068A8","#000000"],"milan":["#FB090B","#000000"],
+  "napoli":["#00A0DF","#FFFFFF"],"paris saint-germain":["#004170","#DA291C"],
+  "psg":["#004170","#DA291C"],"ajax":["#D2122E","#FFFFFF"],
+  "benfica":["#E83030","#FFFFFF"],"porto":["#003399","#FFFFFF"],
+  "sporting":["#008B45","#FFFFFF"],"boca":["#003DA5","#F7C600"],
+  "river plate":["#FFFFFF","#D71920"],"flamengo":["#C8102E","#000000"],
+  "palmeiras":["#006437","#FFFFFF"],"corinthians":["#000000","#FFFFFF"],
+  "new york yankees":["#003087","#FFFFFF"],"los angeles dodgers":["#005A9C","#FFFFFF"],
+  "boston red sox":["#BD3039","#0C2340"],"chicago cubs":["#0E3386","#CC3433"],
+  "golden state warriors":["#1D428A","#FFC72C"],"los angeles lakers":["#552583","#FDB927"],
+  "boston celtics":["#007A33","#FFFFFF"],"chicago bulls":["#CE1141","#000000"]
+ };
+ const teamPalette=(team,name,fallback)=>{
+  const key=String(name||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const match=Object.keys(palettes).find(k=>key.includes(k));
+  if(match)return palettes[match];
+  const primary=safeColor(team?.color||team?.teamColor,fallback);
+  const secondary=safeColor(team?.alternateColor||team?.altColor,"#FFFFFF");
+  return [primary,secondary];
+ };
+ const homePalette=teamPalette(home.team,homeName,"#315B9A");
+ const awayPalette=teamPalette(away.team,awayName,"#C43B42");
  const sources=[currentSummary?.winprobability,currentSummary?.predictor,currentSummary?.prediction,currentSummary?.predictions,currentSummary?.odds,currentSummary?.pickcenter,p].filter(Boolean);
  const findValue=(obj,keys)=>{
   let found=null;
   const walk=o=>{if(!o||typeof o!=="object"||found!==null)return;for(const [k,v] of Object.entries(o)){const key=k.toLowerCase().replace(/[^a-z]/g,"");if(keys.includes(key)&&v!==null&&v!==""&&Number.isFinite(Number(v))){found=Number(v);return}if(v&&typeof v==="object")walk(v)}};
   walk(obj);return found;
  };
- let hp=null,ap=null,draw=null,sourceLabel="";
+ let hp=null,ap=null,sourceLabel="";
  for(const src of sources){
   hp=findValue(src,["homewinpercentage","homewinprobability","homewinpct","homeprobability","hometeamwinprobability","homepercent"]);
   ap=findValue(src,["awaywinpercentage","awaywinprobability","awaywinpct","awayprobability","awayteamwinprobability","awaypercent"]);
-  draw=findValue(src,["drawpercentage","drawprobability","drawpct"]);
   if(hp!==null&&ap!==null){sourceLabel="probabilidades publicadas por el proveedor";break}
  }
  const americanProb=v=>v<0?(-v)/(-v+100):100/(v+100);
@@ -197,11 +223,13 @@ function renderPrediction(p,names){
  }
  if(hp!==null&&ap!==null&&hp>=0&&ap>=0&&(hp+ap)>0){
   const total=hp+ap,homePct=Math.round(hp/total*100),awayPct=100-homePct;
+  const homeHalf=homePct/2,awayHalf=homePct+awayPct/2;
+  const chart="conic-gradient("+homePalette[0]+" 0 "+homeHalf+"%,"+homePalette[1]+" "+homeHalf+"% "+homePct+"%,"+awayPalette[0]+" "+homePct+"% "+awayHalf+"%,"+awayPalette[1]+" "+awayHalf+"% 100%)";
   const winner=homePct>=awayPct?homeName:awayName,margin=Math.abs(homePct-awayPct);
   const winnerPct=Math.max(homePct,awayPct);
   const explanation=homePct===awayPct?"La fuente considera el encuentro muy equilibrado; no hay un favorito claro.":winner+" aparece como favorito porque "+sourceLabel+" le asigna "+winnerPct+"% frente a "+(100-winnerPct)+"% al rival. La diferencia es de "+margin+" puntos porcentuales.";
-  return '<div class="ai-prediction"><div class="prediction-chart-wrap"><div class="prediction-donut" role="img" aria-label="'+esc(homeName)+': '+homePct+' por ciento; '+esc(awayName)+': '+awayPct+' por ciento" style="background:conic-gradient('+homeColor+' 0 '+homePct+'%,'+awayColor+' '+homePct+'% 100%)"><div class="donut-hole"><b>IA</b><span>PRONÓSTICO</span></div></div></div><div class="prediction-legend"><div><i style="background:'+homeColor+'"></i><span>'+esc(homeName)+'</span><b>'+homePct+'%</b></div><div><i style="background:'+awayColor+'"></i><span>'+esc(awayName)+'</span><b>'+awayPct+'%</b></div></div><section class="ai-explanation"><b>Mi análisis</b><p>'+esc(explanation)+'</p><small>Estimación orientativa basada en '+esc(sourceLabel)+'. No es una garantía de resultado.</small></section></div>';
+  return '<div class="ai-prediction"><div class="prediction-chart-wrap"><div class="prediction-donut" role="img" aria-label="'+esc(homeName)+': '+homePct+' por ciento; '+esc(awayName)+': '+awayPct+' por ciento" style="background:'+chart+'"><div class="donut-hole"><b>IA</b><span>PRONÓSTICO</span></div></div></div><div class="prediction-legend"><div><i style="background:linear-gradient(90deg,'+homePalette[0]+' 0 50%,'+homePalette[1]+' 50% 100%)"></i><span>'+esc(homeName)+'</span><b>'+homePct+'%</b></div><div><i style="background:linear-gradient(90deg,'+awayPalette[0]+' 0 50%,'+awayPalette[1]+' 50% 100%)"></i><span>'+esc(awayName)+'</span><b>'+awayPct+'%</b></div></div><section class="ai-explanation"><b>Mi análisis</b><p>'+esc(explanation)+'</p><small>Estimación orientativa basada en '+esc(sourceLabel)+'. No es una garantía de resultado.</small></section></div>';
  }
- return '<div class="ai-prediction-empty"><h3>Pronóstico IA</h3><p>Para calcular porcentajes responsables necesito probabilidades o cuotas fiables publicadas para este partido. El proveedor no ha facilitado esos datos, así que no voy a inventar un gráfico ni un favorito.</p><p>Cuando haya datos suficientes, mostraré el gráfico circular con el color de cada equipo y explicaré por qué uno parte con ventaja.</p></div>';
+ return '<div class="ai-prediction-empty"><h3>Pronóstico IA</h3><p>Para calcular porcentajes responsables necesito probabilidades o cuotas fiables publicadas para este partido. El proveedor no ha facilitado esos datos, así que no voy a inventar un gráfico ni un favorito.</p><p>Cuando haya datos suficientes, mostraré el gráfico circular con los dos colores identificativos de cada equipo.</p></div>';
 }
 init();
