@@ -144,3 +144,5 @@ main{width:100%;max-width:760px;margin:0 auto;padding:14px 11px 28px}
 .lineup-field.baseball{grid-template-columns:repeat(3,minmax(0,1fr))}
 .lineup-field.basketball{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:360px){.sport-banner{gap:5px}.sport-tile{padding:9px 2px}.sport-tile span{font-size:21px}.sport-tile b{font-size:8px}.lineup-bench{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.lineup-field.soccer{display:flex;flex-direction:column;justify-content:space-around;gap:12px;padding-top:18px;padding-bottom:18px}.lineup-row{display:flex;justify-content:space-around;align-items:center;gap:5px;min-width:0}.lineup-row .lineup-player{flex:1 1 0;max-width:24%}
