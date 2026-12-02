@@ -8,7 +8,17 @@ let sport="soccer",games=[],currentGame=null,currentSummary=null,summaryCache={}
 const colors=["#b7f34a","#ffd43b","#4b9cff","#ff555d","#ff8b42","#b08b45","#a77bff","#ff75b7"];
 const sportPath=()=>sport==="baseball"?"baseball/mlb":sport==="basketball"?"basketball/"+$("#league").value:"soccer/"+$("#league").value;
 function setColor(c){document.documentElement.style.setProperty("--accent",c);localStorage.setItem("sl-color",c);document.querySelectorAll(".swatch").forEach(b=>b.classList.toggle("selected",b.dataset.c===c))}
+function updateNetworkStatus(message){
+ let bar=$("#networkStatus");
+ if(!bar){bar=document.createElement("div");bar.id="networkStatus";bar.setAttribute("role","status");document.querySelector("header").insertAdjacentElement("afterend",bar)}
+ if(!navigator.onLine){bar.textContent="⚠ SIN CONEXIÓN A INTERNET · Comprueba tu Wi-Fi o datos móviles";bar.className="network-status offline"}
+ else if(message){bar.textContent="⚠ "+message;bar.className="network-status limited"}
+ else{bar.textContent="✓ CONECTADO A INTERNET";bar.className="network-status online"}
+}
 function init(){
+ updateNetworkStatus();
+ window.addEventListener("offline",()=>{updateNetworkStatus();$("#games").innerHTML="<div class=empty>Estás sin conexión a internet. Conéctate para consultar los marcadores en directo.</div>"});
+ window.addEventListener("online",()=>{updateNetworkStatus();load()});
  const saved=localStorage.getItem("sl-color");if(saved)setColor(saved);
  if(localStorage.getItem("sl-theme")==="light")document.body.classList.add("light");
  $("#dateLine").textContent=new Date().toLocaleDateString("es",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
@@ -27,6 +37,8 @@ function fillLeagues(){$("#league").innerHTML=leagues[sport].map(([v,n])=>'<opti
 function apiBase(){return "https://site.api.espn.com/apis/site/v2/sports/"+sportPath()}
 async function load(){
  const requestId=++loadSequence,requestedSport=sport,league=$("#league").value;
+ if(!navigator.onLine){updateNetworkStatus();$("#games").innerHTML="<div class=empty>Estás sin conexión a internet. Conéctate para consultar los marcadores en directo.</div>";return}
+ updateNetworkStatus();
  $("#games").innerHTML='<div class="loading">Buscando marcadores…</div>';
  const url="https://site.api.espn.com/apis/site/v2/sports/"+(requestedSport==="baseball"?"baseball/mlb":requestedSport==="basketball"?"basketball/"+league:"soccer/"+league)+"/scoreboard";
  let result=[],loaded=false;
@@ -37,7 +49,7 @@ async function load(){
  if((requestedSport==="soccer"||requestedSport==="basketball")&&!loaded){try{result=await loadSportScore();loaded=result.length>0}catch(e){}}
  if(requestId!==loadSequence)return;
  games=result;
- if(loaded)render();else $("#games").innerHTML='<div class="empty">No hay partidos publicados para esta competición ahora mismo, o las fuentes no están respondiendo. Vuelve a actualizar más tarde.</div>';
+ if(loaded){updateNetworkStatus();render()}else{updateNetworkStatus("Internet conectado, pero las fuentes deportivas no están respondiendo.");$("#games").innerHTML='<div class="empty">No hay partidos publicados para esta competición ahora mismo, o las fuentes no están respondiendo. Vuelve a actualizar más tarde.</div>'}
 }
 async function loadSportScore(){
  const sportName=sport==="soccer"?"football":"basketball";
