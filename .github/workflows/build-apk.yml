@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 concurrency:
-  group: scorelive-android-build-final
+  group: scorelive-android-build-icon-final
   cancel-in-progress: false
 permissions:
   contents: read
@@ -26,8 +26,10 @@ jobs:
       - run: npx cap add android
       - name: Create premium ScoreLive launcher icon
         run: |
-          sudo apt-get update
-          sudo apt-get install -y imagemagick
+          if ! command -v magick >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y imagemagick
+          fi
           cat > /tmp/scorelive-icon.svg <<'SVG'
           <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
             <defs>
