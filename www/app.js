@@ -26,7 +26,7 @@ function init(){
  if(localStorage.getItem("sl-theme")==="light")document.body.classList.add("light");
  $("#dateLine").textContent="PARTIDOS DEL DÍA SELECCIONADO";renderDateStrip();
  $("#liveOnlyBtn").onclick=()=>{liveOnly=!liveOnly;$("#liveOnlyBtn").classList.toggle("active",liveOnly);$("#liveOnlyBtn").textContent=liveOnly?"● TODOS LOS DEPORTES EN VIVO · TOCAR PARA QUITAR":"● EN VIVO";load()};
- $("#league").onchange=load;$("#refresh").onclick=load;
+ $("#league").onchange=load;$("#refresh").onclick=load;document.querySelectorAll("[data-sport]").forEach(b=>b.onclick=()=>selectSport(b.dataset.sport));
  $("#themeBtn").onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("sl-theme",document.body.classList.contains("light")?"light":"dark")};
  $("#settingsBtn").onclick=()=>$("#settings").classList.remove("hidden");
  $("#closeSettings").onclick=()=>$("#settings").classList.add("hidden");
@@ -40,7 +40,9 @@ function init(){
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
  if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
-function fillLeagues(){$("#league").innerHTML=leagues[sport].map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join("")}
+function leagueFlag(id){const map={"eng":"🏴","esp":"🇪🇸","ger":"🇩🇪","ita":"🇮🇹","fra":"🇫🇷","ned":"🇳🇱","por":"🇵🇹","bel":"🇧🇪","tur":"🇹🇷","sco":"🏴","uefa":"🇪🇺","arg":"🇦🇷","mex":"🇲🇽","usa":"🇺🇸","jpn":"🇯🇵","bra":"🇧🇷","mlb":"🇺🇸","nba":"🇺🇸","wnba":"🇺🇸","euroleague":"🇪🇺"};return map[String(id).split(".")[0]]||"🌍"}
+function fillLeagues(){$("#league").innerHTML=leagues[sport].map(([v,n])=>'<option value="'+v+'">'+leagueFlag(v)+' '+n+'</option>').join("")}
+function selectSport(next){sport=next;liveOnly=false;$("#liveOnlyBtn").classList.remove("active");$("#liveOnlyBtn").textContent="● EN VIVO";document.querySelectorAll("[data-sport]").forEach(b=>b.classList.toggle("active",b.dataset.sport===sport));fillLeagues();load()}
 function apiBase(){return "https://site.api.espn.com/apis/site/v2/sports/"+sportPath()}
 async function load(){
  const requestId=++loadSequence,requestedSport=sport,league=$("#league").value;
@@ -139,7 +141,7 @@ async function loadSummary(force=false){
     const roster=Object.values(t.players||{}).map(p=>({displayName:p.person?.fullName||"Jugador",position:{abbreviation:p.position?.abbreviation||""},jersey:p.jerseyNumber||""}));
     return {team:{displayName:t.team?.name||side},statistics:stats,roster};
    });
-   const plays=(raw.liveData?.plays?.allPlays||[]).map(p=>({clock:{displayValue:p.about?.inning?("Entrada "+p.about.inning):""},text:p.result?.description||p.result?.event||"",team:{displayName:p.matchup?.batter?.fullName||""}}));
+   const plays=(raw.liveData?.plays?.allPlays||[]).map(p=>({clock:{displayValue:p.about?.inning?((p.about.isTopInning?"Alta":"Baja")+" · Entrada "+p.about.inning):""},text:p.result?.description||p.result?.event||"",shortText:[p.matchup?.batter?.fullName&&("Bateador: "+p.matchup.batter.fullName),p.matchup?.pitcher?.fullName&&("Lanzador: "+p.matchup.pitcher.fullName),p.result?.eventType&&("Acción: "+p.result.eventType),p.result?.type&&("Resultado: "+p.result.type),p.result?.rbi>0&&("Carreras impulsadas: "+p.result.rbi),p.about?.outs!=null&&("Outs: "+p.about.outs)].filter(Boolean).join(" · "),team:{displayName:p.matchup?.batter?.fullName||""}}));
    const venue=gameData.venue||{};
    currentSummary={boxscore:{teams:sides},probableLineups:sides.map(s=>({team:s.team,roster:s.roster})),plays:{items:plays},gameInfo:{venue:{fullName:venue.name||"Estadio no publicado",address:{city:venue.location||"",country:""}}}};
   }else{
@@ -162,7 +164,9 @@ function showTab(tab){
   box.innerHTML='<div class="stats-live-head"><h3>Estadísticas del partido</h3><span>'+(live?'<i class="live-dot"></i> EN VIVO · Se actualiza automáticamente':'Datos del encuentro')+'</span></div>'+renderStats(currentSummary,names)+'<p class="stats-updated">' +(navigator.onLine?'Fuente conectada · última consulta: '+new Date().toLocaleTimeString():'Sin conexión · se muestran los últimos datos disponibles')+'</p>';
  }else if(tab==="venue"){
   const v=c?.venue||currentSummary.gameInfo?.venue||{},imgs=v.images||currentSummary.gameInfo?.venue?.images||[],photo=v.image?.href||v.image||imgs[0]?.href||imgs[0]?.url||currentSummary.gameInfo?.venue?.image?.href||"",capacity=v.capacity||v.seatingCapacity||v.maxCapacity||currentSummary.gameInfo?.venue?.capacity;
-  box.innerHTML='<h3>Estadio y sede</h3>'+(photo?'<img class="venue-photo" src="'+esc(photo)+'" alt="Estadio '+esc(v.fullName||v.name||"del partido")+'" loading="lazy">' : '<div class="venue-photo-placeholder">🏟️<span>Imagen del estadio no facilitada por el proveedor</span></div>')+'<p><b>'+esc(v.fullName||v.name||"Estadio no publicado")+'</b></p><p>'+esc([v.address?.city,v.address?.country].filter(Boolean).join(", ")||"Ubicación no disponible")+'</p><p>Capacidad: '+esc(capacity?Number(capacity).toLocaleString("es")+" espectadores":"No publicada") +'</p><p>Asistencia: '+esc(currentSummary.gameInfo?.attendance??"No publicada")+'</p><p>Superficie: '+esc(v.grass||v.surface||"No especificada")+'</p>';
+  const venueName=v.fullName||v.name||"Estadio no publicado";
+  box.innerHTML='<h3>Estadio y sede</h3>'+(photo?'<img class="venue-photo" src="'+esc(photo)+'" alt="Estadio '+esc(venueName)+'" loading="lazy">' : '<div class="venue-photo-placeholder" id="venuePhotoPlaceholder">🏟️<span>Buscando fotografía de la sede…</span></div>')+'<p><b>'+esc(venueName)+'</b></p><p>'+esc([v.address?.city,v.address?.country].filter(Boolean).join(", ")||"Ubicación no disponible")+'</p><p>Capacidad: <b>'+esc(capacity?Number(capacity).toLocaleString("es")+" espectadores":"No publicada por la fuente")+'</b></p><p>Asistencia: '+esc(currentSummary.gameInfo?.attendance??"No publicada")+'</p><p>Superficie: '+esc(v.grass||v.surface||"No especificada")+'</p><small>Datos e imagen: ESPN / fuentes públicas cuando estén disponibles.</small>';
+  if(!photo&&venueName!=="Estadio no publicado")loadVenuePhoto(venueName);
  }else if(tab==="lineups"){
   const groups=currentSummary.probableLineups||currentSummary.probable_lineups||currentSummary.rosters||currentSummary.lineups||currentSummary.boxscore?.players||[];
   box.innerHTML='<h3>Alineaciones y jugadores</h3>'+renderRoster(groups,names);
@@ -187,6 +191,17 @@ async function refreshOpenMatch(){
  if(currentGame?.id!==gameId)return;
  const sheet=$(".match-sheet"),scroll=sheet?.scrollTop||0,cs=currentGame.competitions?.[0]?.competitors||[],home=cs.find(x=>x.homeAway==="home")||cs[0]||{},away=cs.find(x=>x.homeAway==="away")||cs[1]||{},score=$("#matchScoreValue"),clock=$("#matchClock");if(score)score.innerHTML=esc(home.score??"–")+' <span>:</span> '+esc(away.score??"–");if(clock)clock.textContent=matchClock(currentGame);showTab(activeDetailTab);if(sheet)sheet.scrollTop=scroll;
 }
+async function loadVenuePhoto(venueName){
+ const holder=$("#venuePhotoPlaceholder");if(!holder)return;
+ try{
+  const query=encodeURIComponent(venueName+" stadium arena ballpark");
+  const r=await fetch("https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch="+query+"&gsrlimit=5&prop=pageimages&piprop=thumbnail&pithumbsize=1000&format=json&origin=*");
+  if(!r.ok)throw Error("image search");
+  const data=await r.json(),pages=Object.values(data.query?.pages||{}),best=pages.find(p=>p.thumbnail?.source);
+  if(best&&$("#venuePhotoPlaceholder")){$("#venuePhotoPlaceholder").outerHTML='<img class="venue-photo" src="'+esc(best.thumbnail.source)+'" alt="Fotografía de '+esc(venueName)+'" loading="lazy">';}
+  else if($("#venuePhotoPlaceholder"))$("#venuePhotoPlaceholder").innerHTML='🏟️<span>Fotografía no localizada en fuentes públicas</span>';
+ }catch(e){if($("#venuePhotoPlaceholder"))$("#venuePhotoPlaceholder").innerHTML='🏟️<span>Fotografía no disponible ahora</span>'}
+}
 function renderStats(summary,names){
  const teams=summary?.boxscore?.teams||summary?.teams?.statistics||summary?.statistics?.teams||[];
  if(!Array.isArray(teams)||!teams.length)return '<p>Las estadísticas detalladas todavía no están disponibles para este encuentro. Se mostrarán aquí cuando el proveedor las publique.</p>';
@@ -197,9 +212,20 @@ function renderStats(summary,names){
  return '<div class="stats-table"><div class="stats-head"><b>'+esc(sides[0].name)+'</b><b>ESTADÍSTICA</b><b>'+esc(sides[1]?.name||"") +'</b></div>'+keys.map(k=>'<div class="stats-row"><span>'+esc(maps[0].get(k)??"—")+'</span><b>'+esc(statLabel(k))+'</b><span>'+esc(maps[1]?.get(k)??"—")+'</span></div>').join("")+'</div>';
 }
 function renderRoster(groups,names){
- if(!Array.isArray(groups)||!groups.length)return '<p>El proveedor no ha publicado las alineaciones oficiales. Cuando estén disponibles aparecerán aquí; no mostraremos jugadores inventados.</p>';
- return groups.map((g,i)=>{const team=g.team?.displayName||g.team?.name||names[i]||"Equipo",athletes=g.roster||g.athletes||g.players||g.statistics?.[0]?.athletes||[],kind=sport==="baseball"?"baseball":sport==="basketball"?"basketball":"soccer";
- return '<section class="data-group lineup-group"><h4>'+esc(team)+'</h4><div class="lineup-field '+kind+'">'+ (athletes.length?athletes.map((a,n)=>'<div class="lineup-player"><b>'+esc(a.jersey||a.athlete?.jersey||n+1)+'</b><span>'+esc(a.athlete?.displayName||a.displayName||a.fullName||a.name||"Jugador") +'</span><small>'+esc(a.position?.abbreviation||a.position?.name||"") +'</small></div>').join(""):'<p class="lineup-empty">El proveedor aún no publicó la alineación.</p>')+'</div></section>'}).join("")
+ if(!Array.isArray(groups)||!groups.length)return '<p>ESPN todavía no ha publicado las alineaciones probables u oficiales para este partido. Suelen confirmarse cerca del inicio; no mostraremos jugadores inventados.</p>';
+ return groups.map((g,i)=>{
+  const team=g.team?.displayName||g.team?.name||names[i]||"Equipo";
+  let athletes=g.roster||g.athletes||g.players||g.statistics?.[0]?.athletes||[];
+  if(!Array.isArray(athletes))athletes=[];
+  const kind=sport==="baseball"?"baseball":sport==="basketball"?"basketball":"soccer";
+  const isStarter=a=>a.starter===true||a.isStarter===true||a.lineupSlot!=null||a.athlete?.starter===true;
+  const starters=athletes.filter(isStarter),bench=athletes.filter(a=>!isStarter(a));
+  const pos=a=>String(a.position?.abbreviation||a.position?.name||a.athlete?.position?.abbreviation||"").toUpperCase();
+  const rank=a=>{const p=pos(a);if(kind==="soccer"){if(/GK|GOAL/.test(p))return 0;if(/DF|BACK|CB|LB|RB|WB/.test(p))return 1;if(/MF|MID|DM|CM|AM/.test(p))return 2;return 3}if(kind==="baseball"){const order=["P","C","1B","2B","3B","SS","LF","CF","RF","DH"];return Math.max(0,order.indexOf(p))}return /G|GUARD/.test(p)?0:/F|FORWARD/.test(p)?1:2};
+  const ordered=starters.slice().sort((a,b)=>rank(a)-rank(b));
+  const player=a=>'<div class="lineup-player"><b>'+esc(a.jersey||a.athlete?.jersey||a.battingOrder||"•")+'</b><span>'+esc(a.athlete?.displayName||a.displayName||a.fullName||a.name||"Jugador")+'</span><small>'+esc(pos(a)||"")+'</small></div>';
+  return '<section class="data-group lineup-group"><h4>'+esc(team)+'</h4><div class="lineup-field '+kind+'">'+(ordered.length?ordered.map(player).join(""):athletes.length?athletes.map(player).join(""):'<p class="lineup-empty">El proveedor aún no publicó la alineación.</p>')+'</div><h5 class="bench-title">Suplentes</h5><div class="lineup-bench">'+(bench.length?bench.map(player).join(""):'<p class="lineup-empty bench-empty">Suplentes no publicados</p>')+'</div></section>'
+ }).join("")
 }
 function renderItems(items,mapper,empty){
  if(!Array.isArray(items)||!items.length)return '<p>'+esc(empty)+'</p>';
