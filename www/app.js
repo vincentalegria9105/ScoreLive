@@ -165,11 +165,43 @@ function renderItems(items,mapper,empty){
  return '<ul class="event-list">'+items.slice(0,80).map(x=>'<li>'+esc(mapper(x)||"Información del evento")+'</li>').join("")+'</ul>'
 }
 function renderPrediction(p,names){
- if(Array.isArray(p)&&p.length){return '<ul class="event-list">'+p.slice(0,8).map(x=>'<li>'+esc([x.provider?.name,x.details,x.overUnder?"Total "+x.overUnder:"",x.spread?"Hándicap "+x.spread:"",x.homeTeamOdds?.moneyLine?"Local "+x.homeTeamOdds.moneyLine:"",x.awayTeamOdds?.moneyLine?"Visitante "+x.awayTeamOdds.moneyLine:""].filter(Boolean).join(" · ")||JSON.stringify(x).slice(0,250))+'</li>').join("")+'</ul><p class="muted">Cuotas informativas del proveedor; no son una garantía de resultado.</p>'}
- if(p&&typeof p==="object"&&Object.keys(p).length){
-  const vals=[];const walk=(o,prefix="")=>{if(!o||typeof o!=="object"||vals.length>16)return;for(const [k,v] of Object.entries(o)){if(v&&typeof v==="object")walk(v,prefix+k+" ");else if(typeof v==="string"||typeof v==="number")vals.push(prefix+k+": "+v)}};walk(p);
-  return '<ul class="event-list">'+vals.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><p class="muted">Estimación del proveedor, si está disponible. No constituye certeza.</p>'
+ const competitors=currentGame?.competitions?.[0]?.competitors||[];
+ const home=competitors.find(x=>x.homeAway==="home")||competitors[0]||{};
+ const away=competitors.find(x=>x.homeAway==="away")||competitors[1]||{};
+ const homeName=home.team?.displayName||home.team?.name||names[0]||"Equipo local";
+ const awayName=away.team?.displayName||away.team?.name||names[1]||"Equipo visitante";
+ const safeColor=(v,fallback)=>/^([0-9a-f]{6})$/i.test(String(v||""))?"#"+v:fallback;
+ const homeColor=safeColor(home.team?.color||home.team?.teamColor,"#b7f34a");
+ const awayColor=safeColor(away.team?.color||away.team?.teamColor,"#4b9cff");
+ const sources=[currentSummary?.winprobability,currentSummary?.predictor,currentSummary?.prediction,currentSummary?.predictions,currentSummary?.odds,currentSummary?.pickcenter,p].filter(Boolean);
+ const findValue=(obj,keys)=>{
+  let found=null;
+  const walk=o=>{if(!o||typeof o!=="object"||found!==null)return;for(const [k,v] of Object.entries(o)){const key=k.toLowerCase().replace(/[^a-z]/g,"");if(keys.includes(key)&&v!==null&&v!==""&&Number.isFinite(Number(v))){found=Number(v);return}if(v&&typeof v==="object")walk(v)}};
+  walk(obj);return found;
+ };
+ let hp=null,ap=null,draw=null,sourceLabel="";
+ for(const src of sources){
+  hp=findValue(src,["homewinpercentage","homewinprobability","homewinpct","homeprobability","hometeamwinprobability","homepercent"]);
+  ap=findValue(src,["awaywinpercentage","awaywinprobability","awaywinpct","awayprobability","awayteamwinprobability","awaypercent"]);
+  draw=findValue(src,["drawpercentage","drawprobability","drawpct"]);
+  if(hp!==null&&ap!==null){sourceLabel="probabilidades publicadas por el proveedor";break}
  }
- return '<p>Este partido no tiene un pronóstico estadístico disponible en la fuente conectada. No inventaremos porcentajes. Para ofrecer probabilidades fiables de todos los torneos hace falta contratar una API deportiva con cobertura y derechos de uso.</p>'
+ const americanProb=v=>v<0?(-v)/(-v+100):100/(v+100);
+ if(hp===null||ap===null){
+  const odds=Array.isArray(p)?p:(Array.isArray(currentSummary?.pickcenter)?currentSummary.pickcenter:[]);
+  const candidate=odds.find(x=>x.homeTeamOdds?.moneyLine!==undefined&&x.awayTeamOdds?.moneyLine!==undefined);
+  if(candidate){
+   const h=americanProb(Number(candidate.homeTeamOdds.moneyLine)),a=americanProb(Number(candidate.awayTeamOdds.moneyLine));
+   if(Number.isFinite(h)&&Number.isFinite(a)&&h+a>0){hp=h/(h+a)*100;ap=a/(h+a)*100;sourceLabel="cuotas del proveedor convertidas a probabilidades implícitas"}
+  }
+ }
+ if(hp!==null&&ap!==null&&hp>=0&&ap>=0&&(hp+ap)>0){
+  const total=hp+ap,homePct=Math.round(hp/total*100),awayPct=100-homePct;
+  const winner=homePct>=awayPct?homeName:awayName,margin=Math.abs(homePct-awayPct);
+  const winnerPct=Math.max(homePct,awayPct);
+  const explanation=homePct===awayPct?"La fuente considera el encuentro muy equilibrado; no hay un favorito claro.":winner+" aparece como favorito porque "+sourceLabel+" le asigna "+winnerPct+"% frente a "+(100-winnerPct)+"% al rival. La diferencia es de "+margin+" puntos porcentuales.";
+  return '<div class="ai-prediction"><div class="prediction-chart-wrap"><div class="prediction-donut" role="img" aria-label="'+esc(homeName)+': '+homePct+' por ciento; '+esc(awayName)+': '+awayPct+' por ciento" style="background:conic-gradient('+homeColor+' 0 '+homePct+'%,'+awayColor+' '+homePct+'% 100%)"><div class="donut-hole"><b>IA</b><span>PRONÓSTICO</span></div></div></div><div class="prediction-legend"><div><i style="background:'+homeColor+'"></i><span>'+esc(homeName)+'</span><b>'+homePct+'%</b></div><div><i style="background:'+awayColor+'"></i><span>'+esc(awayName)+'</span><b>'+awayPct+'%</b></div></div><section class="ai-explanation"><b>Mi análisis</b><p>'+esc(explanation)+'</p><small>Estimación orientativa basada en '+esc(sourceLabel)+'. No es una garantía de resultado.</small></section></div>';
+ }
+ return '<div class="ai-prediction-empty"><h3>Pronóstico IA</h3><p>Para calcular porcentajes responsables necesito probabilidades o cuotas fiables publicadas para este partido. El proveedor no ha facilitado esos datos, así que no voy a inventar un gráfico ni un favorito.</p><p>Cuando haya datos suficientes, mostraré el gráfico circular con el color de cada equipo y explicaré por qué uno parte con ventaja.</p></div>';
 }
 init();
