@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#07111f"/><rect x="42" y="42" width="428" height="428" rx="94" fill="none" stroke="#b7f34a" stroke-width="18"/><path d="M150 150h132c70 0 104 37 104 91 0 48-29 78-78 87l82 79H280l-75-76h-3v76h-52V150zm52 50v82h76c36 0 55-13 55-41 0-27-19-41-55-41h-76z" fill="#f4f7fb"/><circle cx="365" cy="139" r="31" fill="#b7f34a"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8ff35"/><stop offset="1" stop-color="#39d353"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="512" height="512" rx="112" fill="#000"/>
+<rect x="22" y="22" width="468" height="468" rx="92" fill="none" stroke="url(#green)" stroke-width="13"/>
+<path d="M82 179 Q256 22 430 179" fill="none" stroke="url(#green)" stroke-width="13" stroke-linecap="round"/>
+<g transform="translate(256 174)">
+<circle cx="-115" cy="0" r="65" fill="#fff" stroke="#dfe5ec" stroke-width="4"/>
+<path d="M-115 -65l18 20-7 28-29 7-27-19 9-27z M-115 65l-18-20 7-28 29-7 27 19-9 27z" fill="#d71920"/>
+<circle cx="0" cy="0" r="76" fill="#f8fafc" stroke="#dfe5ec" stroke-width="4"/>
+<path d="M0 -25l24 17-9 28h-30l-9-28z M-60 -45l28 7 9 28-22 20-28-14z M60 -45l-28 7-9 28 22 20 28-14z" fill="#111827"/>
+<circle cx="116" cy="0" r="65" fill="#ef7d22" stroke="#d85e12" stroke-width="4"/>
+<path d="M116 -65q-35 65 0 130 M51 0h130 M72 -47q44 47 88 94" fill="none" stroke="#171717" stroke-width="7"/>
+</g>
+<circle cx="421" cy="314" r="18" fill="#b8ff35" filter="url(#glow)"/>
+<text x="256" y="365" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="66" font-weight="900" letter-spacing="-3" fill="#fff">LiveScore</text>
+<path d="M112 409h288" stroke="url(#green)" stroke-width="8" stroke-linecap="round"/>
+</svg>
