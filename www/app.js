@@ -19,11 +19,12 @@ function applyTheme(theme){
  const sel=$("#themeSelect");if(sel)sel.value=theme;
 }
 const uiText={
- es:{home:"Inicio",favorites:"Favoritos",settings:"Configuración",settingsTitle:"Configuración",appearance:"Apariencia",accent:"Color de la aplicación",theme:"Tema",language:"Idioma",support:"Ayuda y soporte",type:"Tipo de reporte",details:"Cuéntanos qué ocurrió",send:"Enviar reporte",directory:"Equipos de esta competición",hint:"Describe el error o tu sugerencia. Se abrirá GitHub para enviar el reporte."},
- en:{home:"Home",favorites:"Favorites",settings:"Settings",settingsTitle:"Settings",appearance:"Appearance",accent:"App color",theme:"Theme",language:"Language",support:"Help & support",type:"Report type",details:"Tell us what happened",send:"Send report",directory:"Teams in this competition",hint:"Describe the issue or suggestion. GitHub will open so you can submit it."},
- pt:{home:"Início",favorites:"Favoritos",settings:"Configurações",settingsTitle:"Configurações",appearance:"Aparência",accent:"Cor do aplicativo",theme:"Tema",language:"Idioma",support:"Ajuda e suporte",type:"Tipo de relato",details:"Conte o que aconteceu",send:"Enviar relato",directory:"Equipes desta competição",hint:"Descreva o erro ou sugestão. O GitHub será aberto para enviar o relato."}
+ es:{home:"Inicio",favorites:"Favoritos",settings:"Configuración",settingsTitle:"Configuración",appearance:"Apariencia",accent:"Color de la aplicación",theme:"Tema",language:"Idioma",support:"Ayuda y soporte",type:"Tipo de reporte",details:"Cuéntanos qué ocurrió",send:"Enviar reporte",directory:"Equipos de esta competición",hint:"Describe el error o tu sugerencia. Se abrirá GitHub para enviar el reporte.",league:"Competición",refresh:"Actualizar"},
+ en:{home:"Home",favorites:"Favorites",settings:"Settings",settingsTitle:"Settings",appearance:"Appearance",accent:"App color",theme:"Theme",language:"Language",support:"Help & support",type:"Report type",details:"Tell us what happened",send:"Send report",directory:"Teams in this competition",hint:"Describe the issue or suggestion. GitHub will open so you can submit it.",league:"Competition",refresh:"Refresh"},
+ pt:{home:"Início",favorites:"Favoritos",settings:"Configurações",settingsTitle:"Configurações",appearance:"Aparência",accent:"Cor do aplicativo",theme:"Tema",language:"Idioma",support:"Ajuda e suporte",type:"Tipo de relato",details:"Conte o que aconteceu",send:"Enviar relato",directory:"Equipes desta competição",hint:"Descreva o erro ou sugestão. O GitHub será aberto para enviar o relato.",league:"Competição",refresh:"Atualizar"}
 };
 function applyLanguage(lang){
+ if(!uiText[lang])lang="es";
  localStorage.setItem("sl-language",lang);document.documentElement.lang=lang;
  const t=uiText[lang]||uiText.es,english=lang==="en",portuguese=lang==="pt";
  const put=(id,value)=>{const el=$("#"+id);if(el)el.textContent=value;};
@@ -92,7 +93,7 @@ function init(){
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
  if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
-function leagueFlag(id){const map={"eng":"\u{1F3F4}\u{E0067}\u{E006E}\u{E0067}\u{E006C}\u{E007F}","esp":"🇪🇸","ger":"🇩🇪","ita":"🇮🇹","fra":"🇫🇷","ned":"🇳🇱","por":"🇵🇹","bel":"🇧🇪","tur":"🇹🇷","sco":"\u{1F3F4}\u{E0067}\u{E0073}\u{E0063}\u{E0074}\u{E007F}","uefa":"🇪🇺","arg":"🇦🇷","mex":"🇲🇽","usa":"🇺🇸","jpn":"🇯🇵","bra":"🇧🇷","mlb":"🇺🇸","nba":"🇺🇸","wnba":"🇺🇸","euroleague":"🇪🇺"};return map[String(id).split(".")[0]]||"🌍"}
+function leagueFlag(id){const map={"eng":"\u{1F3F4}\u{E0067}\u{E006E}\u{E0067}\u{E006C}\u{E007F}","ksa":"🇸🇦","esp":"🇪🇸","ger":"🇩🇪","ita":"🇮🇹","fra":"🇫🇷","ned":"🇳🇱","por":"🇵🇹","bel":"🇧🇪","tur":"🇹🇷","sco":"\u{1F3F4}\u{E0067}\u{E0073}\u{E0063}\u{E0074}\u{E007F}","uefa":"🇪🇺","arg":"🇦🇷","mex":"🇲🇽","usa":"🇺🇸","jpn":"🇯🇵","bra":"🇧🇷","mlb":"🇺🇸","nba":"🇺🇸","wnba":"🇺🇸","euroleague":"🇪🇺"};return map[String(id).split(".")[0]]||"🌍"}
 function fillLeagues(){$("#league").innerHTML=leagues[sport].map(([v,n])=>'<option value="'+v+'">'+leagueFlag(v)+' '+n+'</option>').join("")}
 function selectSport(next){sport=next;liveOnly=false;$("#liveOnlyBtn").classList.remove("active");$("#liveOnlyBtn").textContent="● EN VIVO";document.querySelectorAll("[data-sport]").forEach(b=>b.classList.toggle("active",b.dataset.sport===sport));fillLeagues();load()}
 function apiBase(){return "https://site.api.espn.com/apis/site/v2/sports/"+sportPath()}
