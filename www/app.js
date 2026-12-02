@@ -4,7 +4,7 @@ const leagues={
  baseball:[["mlb","Major League Baseball"]],
  basketball:[["nba","NBA"],["wnba","WNBA"],["euroleague","EuroLeague"]]
 };
-let sport="soccer",games=[],currentGame=null,currentSummary=null,summaryCache={},loadSequence=0,selectedDate=new Date(),activeDetailTab="overview",liveOnly=false,possessionSnapshots={},favorites=JSON.parse(localStorage.getItem("sl-favorites")||"[]"),favoriteCatalog=[];
+let sport="soccer",games=[],currentGame=null,currentSummary=null,summaryCache={},loadSequence=0,selectedDate=new Date(),activeDetailTab="overview",liveOnly=false,possessionSnapshots={},favorites=JSON.parse(localStorage.getItem("sl-favorites")||"[]"),favoriteCatalog=[],favoriteFixtureCache={};
 function dateKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("");}
 function dateISO(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
 function renderDateStrip(){const el=$("#datePicker");if(!el)return;const today=new Date();el.innerHTML=Array.from({length:7},(_,i)=>{const d=new Date(today);d.setDate(today.getDate()+i);const key=dateISO(d),active=key===dateISO(selectedDate);return '<button class="day-chip '+(active?"active":"") +'" data-date="'+key+'"><b>'+(i===0?"HOY":d.toLocaleDateString("es",{weekday:"short"}).toUpperCase())+'</b><span>'+d.toLocaleDateString("es",{day:"2-digit",month:"short"})+'</span></button>'}).join("");el.querySelectorAll("[data-date]").forEach(b=>b.onclick=()=>{selectedDate=new Date(b.dataset.date+"T12:00:00");renderDateStrip();load()});}
@@ -61,6 +61,7 @@ async function load(){
  if(requestId!==loadSequence)return;
  if(!liveOnly&&(requestedSport==="soccer"||requestedSport==="basketball")&&!loaded&&dateISO(selectedDate)===dateISO(new Date())){try{result=await loadSportScore();loaded=result.length>0}catch(e){}}
  if(requestId!==loadSequence)return;
+ if(favorites.length){try{const favs=await loadFavoriteFixtures(),ids=new Set(result.map(g=>String(g.id)));result.push(...favs.filter(g=>!ids.has(String(g.id))));result.sort((a,b)=>new Date(a.date||a.competitions?.[0]?.date||0)-new Date(b.date||b.competitions?.[0]?.date||0));}catch(e){}}
  games=result;
  if(currentGame){const fresh=games.find(g=>String(g.id)===String(currentGame.id));if(fresh){currentGame=fresh;const cs=fresh.competitions?.[0]?.competitors||[],h=cs.find(x=>x.homeAway==="home")||cs[0]||{},a=cs.find(x=>x.homeAway==="away")||cs[1]||{},sv=$("#matchScoreValue"),cl=$("#matchClock");if(sv)sv.innerHTML=esc(h.score??"–")+' <span>:</span> '+esc(a.score??"–");if(cl)cl.textContent=matchClock(fresh)}}
  if(loaded){updateNetworkStatus();render()}else{updateNetworkStatus("Internet conectado, pero las fuentes deportivas no están respondiendo.");$("#games").innerHTML='<div class="empty">No hay partidos publicados para esta competición ahora mismo, o las fuentes no están respondiendo. Vuelve a actualizar más tarde.</div>'}
@@ -120,6 +121,15 @@ function renderFavoriteCatalog(){
  box.innerHTML=items.length?items.map(x=>'<button class="favorite-team" data-key="'+esc(favoriteKey(x.team,x.sp,x.lg))+'"><span>'+crest(x.team)+'<span><b>'+esc(x.team?.displayName||x.team?.name||"Equipo")+'</b><small>'+esc(x.league)+'</small></span></span><strong>'+(isFav(x.team,x.sp,x.lg)?"★":"☆")+'</strong></button>').join(""):'<p class="empty">No hay equipos para mostrar con ese filtro.</p>';
  box.querySelectorAll("[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key;favorites=favorites.includes(k)?favorites.filter(x=>x!==k):favorites.concat(k);localStorage.setItem("sl-favorites",JSON.stringify(favorites));renderFavoriteCatalog();render()});
  $("#favoriteCount").textContent=favoriteCatalog.filter(x=>isFav(x.team,x.sp,x.lg)).length+" equipos guardados";
+}
+async function loadFavoriteFixtures(){
+ const day=dateKey(selectedDate),cached=favoriteFixtureCache[day];
+ if(cached&&Date.now()-cached.time<60000)return cached.items;
+ const sources=Object.entries(leagues).flatMap(([sp,arr])=>arr.map(([lg])=>({sp,lg,path:sp==="baseball"?"baseball/mlb":sp+"/"+lg})));
+ const batches=await Promise.allSettled(sources.map(async x=>{const r=await fetch("https://site.api.espn.com/apis/site/v2/sports/"+x.path+"/scoreboard?dates="+day+"&limit=500");if(!r.ok)return [];const d=await r.json();return (d.events||[]).map(g=>({...g,_sport:x.sp,_league:x.lg}))}));
+ const all=batches.filter(x=>x.status==="fulfilled").flatMap(x=>x.value);
+ const items=all.filter(g=>(g.competitions?.[0]?.competitors||[]).some(t=>isFav(t.team,g._sport,g._league))&&(!liveOnly||g.status?.type?.state==="in"));
+ favoriteFixtureCache[day]={time:Date.now(),items};return items;
 }
 function render(){
  if(!games.length){$("#games").innerHTML='<div class="empty">No hay partidos programados para esta competición en este momento.</div>';return}
