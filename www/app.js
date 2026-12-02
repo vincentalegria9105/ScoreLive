@@ -17,11 +17,11 @@ function init(){
  $("#themeBtn").onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("sl-theme",document.body.classList.contains("light")?"light":"dark")};
  $("#settingsBtn").onclick=()=>$("#settings").classList.remove("hidden");
  $("#closeSettings").onclick=()=>$("#settings").classList.add("hidden");
- $("#close").onclick=()=>$("#modal").classList.add("hidden");
+ $("#close").onclick=()=>{$("#modal").classList.add("hidden");document.body.style.overflow=""};
  $("#swatches").innerHTML=colors.map(c=>'<button class="swatch" style="background:'+c+'" data-c="'+c+'" aria-label="Color"></button>').join("");
  document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>setColor(b.dataset.c));
  $("#detail").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)});
- fillLeagues();load();if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+ fillLeagues();load();\n // Actualiza los marcadores automáticamente mientras la app está visible.\n setInterval(()=>{if(!document.hidden)load()},20000);\n document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});\n if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 function fillLeagues(){$("#league").innerHTML=leagues[sport].map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join("")}
 function apiBase(){return "https://site.api.espn.com/apis/site/v2/sports/"+sportPath()}
@@ -84,7 +84,7 @@ window.details=async i=>{
  currentGame=games[i];currentSummary=null;
  const c=currentGame.competitions?.[0],cs=c?.competitors||[];
  $("#detail").innerHTML='<h2>'+esc(currentGame.name)+'</h2><p class="muted">'+esc(currentGame.status?.type?.detail||"Información del partido")+'</p><div class="detail-tabs">'+[["overview","Resumen"],["lineups","Alineaciones"],["timeline","Minuto a minuto"],["venue","Estadio"],["h2h","Enfrentamientos"],["prediction","Pronóstico IA"]].map((x,i)=>'<button class="'+(i===0?"active":"")+'" data-tab="'+x[0]+'">'+x[1]+'</button>').join("")+'</div><div id="tabContent" class="placeholder">Cargando información del encuentro…</div>';
- $("#modal").classList.remove("hidden");await loadSummary();showTab("overview")
+ $("#modal").classList.remove("hidden");document.body.style.overflow="hidden";await loadSummary();showTab("overview")
 };
 async function loadSummary(){
  const id=currentGame?.id;if(!id)return;
