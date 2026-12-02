@@ -324,7 +324,7 @@ function showTab(tab){
  const c=currentGame?.competitions?.[0],cs=c?.competitors||[],names=teamNames();
  if(tab==="overview"){
   const v=c?.venue||currentSummary.gameInfo?.venue||{},imgs=v.images||[],photo=v.image?.href||v.image||imgs[0]?.href||imgs[0]?.url||"",capacity=v.capacity||v.seatingCapacity||v.maxCapacity||currentSummary.gameInfo?.venue?.capacity,venueName=v.fullName||v.name||"Estadio no publicado";
-  box.innerHTML='<h3>Resumen del partido</h3><p>'+cs.map(x=>esc(x.team?.displayName||"Equipo")+" <b>"+esc(x.score??"–")+"</b>").join(" &nbsp; · &nbsp; ")+'</p><p>Estado: '+esc(spanishStatus(currentGame.status?.type?.detail||"Por confirmar"))+'</p><p>Competición: '+esc(currentGame.season?.name||$("#league").selectedOptions[0]?.textContent||"")+'</p>'+renderPossession(currentSummary)+'<h3 class="stats-heading">Goles y cambios</h3>'+renderMatchIncidents(currentSummary)+'<h3 class="stats-heading">Estadio</h3><section class="venue-card">'+(photo?'<img class="venue-photo" src="'+esc(photo)+'" alt="Estadio '+esc(venueName)+'" loading="lazy">':'<div class="venue-photo-placeholder" id="venuePhotoPlaceholder">🏟️<span>Buscando fotografía del estadio…</span></div>')+'<b>'+esc(venueName)+'</b><p>Capacidad: '+esc(capacity?Number(capacity).toLocaleString("es")+" espectadores":"No publicada")+'</p></section><h3 class="stats-heading">Estadísticas</h3>'+renderStats(currentSummary,names);
+  box.innerHTML='<h3>Resumen del partido</h3><p>'+cs.map(x=>esc(x.team?.displayName||"Equipo")+" <b>"+esc(x.score??"–")+"</b>").join(" &nbsp; · &nbsp; ")+'</p><p>Estado: '+esc(spanishStatus(currentGame.status?.type?.detail||"Por confirmar"))+'</p><p>Competición: '+esc(currentGame.season?.name||$("#league").selectedOptions[0]?.textContent||"")+'</p>+'<h3 class="stats-heading">Goles y cambios</h3>'+renderMatchIncidents(currentSummary)+'<h3 class="stats-heading">Estadio</h3><section class="venue-card">'+(photo?'<img class="venue-photo" src="'+esc(photo)+'" alt="Estadio '+esc(venueName)+'" loading="lazy">':'<div class="venue-photo-placeholder" id="venuePhotoPlaceholder">🏟️<span>Buscando fotografía del estadio…</span></div>')+'<b>'+esc(venueName)+'</b><p>Capacidad: '+esc(capacity?Number(capacity).toLocaleString("es")+" espectadores":"No publicada")+'</p></section><h3 class="stats-heading">Estadísticas</h3>'+renderStats(currentSummary,names);
   if(!photo&&venueName!=="Estadio no publicado")loadVenuePhoto(venueName);
  }else if(tab==="stats"){
   const live=!!(currentGame?.status?.type?.state==="in"||currentGame?.status?.type?.description?.toLowerCase().includes("live"));
@@ -381,22 +381,28 @@ function renderStats(summary,names){
 function renderRoster(groups,names){
  const competitors=currentGame?.competitions?.[0]?.competitors||[],home=competitors.find(x=>x.homeAway==="home")||competitors[0]||{},away=competitors.find(x=>x.homeAway==="away")||competitors[1]||{};
  if(!Array.isArray(groups)||!groups.length)return '<p>El proveedor todavía no ha publicado las alineaciones oficiales o probables.</p>';
- const sides=[home,away].map((side,i)=>{
-  const team=side.team?.displayName||side.team?.name||names[i]||"Equipo",group=groups.find(g=>String(g.team?.displayName||g.team?.name||"")===team)||groups[i]||{};
-  const coach=group.coach?.displayName||group.coach?.fullName||group.coach?.name||group.coaches?.[0]?.athlete?.displayName||"No publicado";
-  let players=group.roster||group.athletes||group.players||group.statistics?.[0]?.athletes||[];if(!Array.isArray(players))players=[];
-  const pos=p=>String(p.position?.abbreviation||p.position?.name||p.athlete?.position?.abbreviation||"").toUpperCase(),starter=p=>p.starter===true||p.isStarter===true||p.lineupSlot!=null||p.athlete?.starter===true;
-  const first=players.filter(starter),bench=players.filter(p=>!starter(p));
-  const rank=p=>{const v=pos(p);if(/GK|GOAL/.test(v))return 0;if(/DF|BACK|CB|LB|RB|WB/.test(v))return 1;if(/MF|MID|DM|CM|AM/.test(v))return 2;return 3;};
-  const player=p=>'<div class="lineup-player"><b>'+esc(p.jersey||p.athlete?.jersey||"•")+'</b><span>'+esc(p.athlete?.displayName||p.displayName||p.fullName||p.name||"Jugador")+'</span></div>';
-  const rows=[3,2,1,0].map(n=>first.filter(p=>rank(p)===n)).filter(row=>row.length).map(row=>'<div class="lineup-row">'+row.map(player).join("")+'</div>').join("");
-  return {team,coach,bench,rows,player};
- });
- const half=(i)=>'<section class="pitch-half '+(i===0?'home':'away')+'"><h4>'+esc(sides[i].team)+'</h4>'+sides[i].rows+'</section>';
- const bench=(i)=>'<section class="bench-column"><h5>'+esc(sides[i].team)+' · SUPLENTES</h5><p>ENTRENADOR · '+esc(sides[i].coach)+'</p>'+(sides[i].bench.length?sides[i].bench.map(sides[i].player).join(""):'<small>Suplentes no publicados</small>')+'</section>';
- return '<div class="lineup-layout">'+bench(0)+'<div class="lineup-pitch">'+half(0)+'<div class="pitch-center"><span></span></div>'+half(1)+'</div>'+bench(1)+'</div>';
+ const norm=v=>String(v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+ const build=(side,i)=>{
+  const id=String(side.team?.id||""),name=side.team?.displayName||side.team?.name||names[i]||"Equipo";
+  const group=groups.find(g=>id&&String(g.team?.id||g.teamId||"")===id)||groups.find(g=>norm(g.team?.displayName||g.team?.name)===norm(name))||groups[i]||{};
+  let players=group.roster||group.athletes||group.players||[];
+  if(!Array.isArray(players))players=[];
+  if(!players.length&&Array.isArray(group.statistics))players=group.statistics.flatMap(x=>x.athletes||[]);
+  if(!players.length&&Array.isArray(group.stats))players=group.stats.flatMap(x=>x.athletes||[]);
+  const pos=p=>String(p.position?.abbreviation||p.position?.name||p.athlete?.position?.abbreviation||"").toUpperCase();
+  const starter=p=>p.starter===true||p.isStarter===true||p.athlete?.starter===true||p.lineupSlot!=null||p.order!=null;
+  let first=players.filter(starter),bench=players.filter(p=>!starter(p));
+  if(!first.length&&players.length===11){first=players;bench=[]}
+  const rank=p=>{const v=pos(p);if(/GK|GOAL|PORTERO/.test(v))return 0;if(/DF|BACK|CB|LB|RB|WB|DEF/.test(v))return 1;if(/MF|MID|DM|CM|AM|MED/.test(v))return 2;return 3};
+  const rows=[0,1,2,3].map(n=>first.filter(p=>rank(p)===n)).filter(x=>x.length);
+  const player=p=>'<div class="pitch-player"><b>'+esc(p.jersey||p.athlete?.jersey||p.uniformNumber||"•")+'</b><span>'+esc(p.athlete?.displayName||p.displayName||p.fullName||p.name||"Jugador")+'</span></div>';
+  return {name,first,bench,rows:rows.map(row=>'<div class="formation-row">'+row.map(player).join("")+'</div>').join(""),coach:group.coach?.displayName||group.coach?.fullName||group.coaches?.[0]?.athlete?.displayName||"No publicado",player};
+ };
+ const sides=[build(home,0),build(away,1)];
+ if(!sides.some(x=>x.first.length))return '<p>El proveedor todavía no ha entregado los titulares de este partido. No mostraré una formación inventada.</p>';
+ const card=x=>'<section class="lineup-team-card"><div class="lineup-team-head"><b>'+esc(x.name)+'</b><small>'+x.first.length+' TITULARES</small></div><div class="formation-pitch"><div class="pitch-markings"><i></i><b></b><em></em></div><div class="formation-content">'+x.rows+'</div></div><p class="lineup-meta">ENTRENADOR · '+esc(x.coach)+'</p><h4 class="bench-heading">SUPLENTES</h4><div class="bench-list">'+(x.bench.length?x.bench.map(x.player).join(""):'<p>Suplentes no publicados</p>')+'</div></section>';
+ return '<div class="lineups-board">'+card(sides[0])+card(sides[1])+'</div>';
 }
-
 function renderItems(items,mapper,empty){
  if(!Array.isArray(items)||!items.length)return '<p>'+esc(empty)+'</p>';
  return '<ul class="event-list">'+items.slice(0,80).map(x=>'<li>'+esc(mapper(x)||"Información del evento")+'</li>').join("")+'</ul>'
