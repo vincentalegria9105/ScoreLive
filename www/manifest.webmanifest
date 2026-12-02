@@ -1,1 +1,17 @@
-{"name":"ScoreLive","short_name":"ScoreLive","start_url":"./","display":"standalone","background_color":"#05080d","theme_color":"#05080d","description":"Marcadores deportivos en directo","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "LiveScore",
+  "short_name": "LiveScore",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "description": "Marcadores deportivos en directo",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
