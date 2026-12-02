@@ -22,20 +22,38 @@ jobs:
           java-version: 17
       - run: npm install
       - run: npx cap add android
-      - name: Apply ScoreLive premium launcher icon
+      - name: Create premium ScoreLive launcher icon
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick
-          base64 -d www/scorelive-icon.jpg.b64 > /tmp/scorelive-icon.jpg
+          cat > /tmp/scorelive-icon.svg <<'SVG'
+          <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+            <defs>
+              <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#071326"/><stop offset="1" stop-color="#101d3b"/></linearGradient>
+              <linearGradient id="silver" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#9fb8d5"/><stop offset="1" stop-color="#e8f2ff"/></linearGradient>
+              <linearGradient id="gold"><stop stop-color="#fff0a8"/><stop offset=".5" stop-color="#d8a83c"/><stop offset="1" stop-color="#fff0a8"/></linearGradient>
+              <filter id="glow"><feGaussianBlur stdDeviation="18" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <rect width="1024" height="1024" rx="210" fill="url(#bg)"/>
+            <circle cx="512" cy="430" r="300" fill="none" stroke="#1e83e8" stroke-width="12" opacity=".25"/>
+            <path d="M140 650 Q512 430 884 650" fill="none" stroke="#3989d8" stroke-width="9" opacity=".4"/>
+            <path d="M175 700 Q512 500 849 700" fill="none" stroke="#3989d8" stroke-width="5" opacity=".3"/>
+            <path d="M512 170 L570 230 L650 190 L640 285 L384 285 L374 190 L454 230 Z" fill="url(#gold)" stroke="#fff0b0" stroke-width="8"/>
+            <path d="M260 690 L260 430 Q260 300 390 300 L640 300 Q760 300 760 420 L760 500 L650 500 L650 425 Q650 400 620 400 L410 400 Q370 400 370 445 L370 475 Q370 515 420 515 L600 515 Q770 515 770 660 Q770 790 630 790 L350 790 Q245 790 245 680 Z" fill="none" stroke="url(#silver)" stroke-width="82" stroke-linejoin="round" filter="url(#glow)"/>
+            <path d="M520 455 L520 650 L675 552 Z" fill="#27a8ff" stroke="#d9f2ff" stroke-width="12" stroke-linejoin="round"/>
+            <g fill="#d9eaff" opacity=".95"><circle cx="210" cy="300" r="13"/><circle cx="810" cy="310" r="13"/><circle cx="180" cy="560" r="9"/><circle cx="845" cy="565" r="9"/></g>
+            <text x="512" y="900" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="94" font-weight="bold" fill="#f5f8ff">ScoreLive</text>
+            <path d="M240 930 H784" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
+          </svg>
+          SVG
           for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
             set -- $spec
             density=$1
             size=$2
             dir="android/app/src/main/res/mipmap-$density"
             mkdir -p "$dir"
-            convert /tmp/scorelive-icon.jpg -resize "${size}x${size}^" -gravity center -extent "${size}x${size}" "$dir/ic_launcher.png"
+            magick -background none /tmp/scorelive-icon.svg -resize "${size}x${size}^" -gravity center -extent "${size}x${size}" "$dir/ic_launcher.png"
             cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
-            cp "$dir/ic_launcher.png" "$dir/ic_launcher_foreground.png"
           done
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
