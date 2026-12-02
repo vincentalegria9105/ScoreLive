@@ -48,6 +48,19 @@ jobs:
             <path d="M240 930 H784" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
           </svg>
           SVG
+          # Adaptive launcher icon: foreground is separate from the background.
+          # Android 8+ uses this resource instead of ic_launcher.png.
+          cat > /tmp/scorelive-foreground.svg <<'SVG'
+          <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+            <defs>
+              <linearGradient id="silver" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset=".52" stop-color="#a9c3df"/><stop offset="1" stop-color="#eef6ff"/></linearGradient>
+              <linearGradient id="gold"><stop stop-color="#fff0a8"/><stop offset=".5" stop-color="#d8a83c"/><stop offset="1" stop-color="#fff0a8"/></linearGradient>
+            </defs>
+            <path d="M330 305 L375 355 L430 320 L425 400 L599 400 L594 320 L649 355 L694 305 L678 448 L346 448 Z" fill="url(#gold)" stroke="#fff0b0" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M350 690 L350 520 Q350 465 410 465 L615 465 Q680 465 680 530 L680 555 L585 555 L585 540 Q585 535 570 535 L430 535 Q420 535 420 548 L420 565 Q420 580 440 580 L575 580 Q690 580 690 680 Q690 770 590 770 L430 770 Q330 770 330 680 Z" fill="none" stroke="url(#silver)" stroke-width="58" stroke-linejoin="round"/>
+            <path d="M485 560 L485 700 L600 630 Z" fill="#27a8ff" stroke="#e3f5ff" stroke-width="10" stroke-linejoin="round"/>
+          </svg>
+          SVG
           for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
             set -- $spec
             density=$1
@@ -57,8 +70,33 @@ jobs:
             magick -background none /tmp/scorelive-icon.svg -resize "${size}x${size}^" -gravity center -extent "${size}x${size}" "$dir/ic_launcher.png"
             cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
           done
+          # 108dp adaptive foreground sizes for each Android density.
+          for spec in "mdpi 108" "hdpi 162" "xhdpi 216" "xxhdpi 324" "xxxhdpi 432"; do
+            set -- $spec
+            density=$1
+            size=$2
+            dir="android/app/src/main/res/mipmap-$density"
+            magick -background none /tmp/scorelive-foreground.svg -resize "${size}x${size}" "$dir/ic_launcher_foreground.png"
+          done
+          cat > android/app/src/main/res/drawable/ic_launcher_background.xml <<'XML'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+            <solid android:color="#071326"/>
+          </shape>
+          XML
       - run: npx cap sync android
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Build and verify Android APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | tee /tmp/scorelive-badging.txt
+          grep -q "launchable-activity" /tmp/scorelive-badging.txt
+          grep -q "application-label:'ScoreLive'" /tmp/scorelive-badging.txt
+          unzip -l "$APK" | grep -q "mipmap-xxxhdpi-v4/ic_launcher_foreground.png"
+          unzip -t "$APK"
       - uses: actions/upload-artifact@v4
         with:
           name: ScoreLive-APK
