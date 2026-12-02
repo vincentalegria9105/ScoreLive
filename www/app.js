@@ -83,7 +83,9 @@ function teamNames(){const c=currentGame?.competitions?.[0];return (c?.competito
 window.details=async i=>{
  currentGame=games[i];currentSummary=null;
  const c=currentGame.competitions?.[0],cs=c?.competitors||[];
- $("#detail").innerHTML='<h2>'+esc(currentGame.name)+'</h2><p class="muted">'+esc(currentGame.status?.type?.detail||"Información del partido")+'</p><div class="detail-tabs">'+[["overview","Resumen"],["lineups","Alineaciones"],["timeline","Minuto a minuto"],["venue","Estadio"],["h2h","Enfrentamientos"],["prediction","Pronóstico IA"]].map((x,i)=>'<button class="'+(i===0?"active":"")+'" data-tab="'+x[0]+'">'+x[1]+'</button>').join("")+'</div><div id="tabContent" class="placeholder">Cargando información del encuentro…</div>';
+ const home=cs.find(x=>x.homeAway==="home")||cs[0]||{},away=cs.find(x=>x.homeAway==="away")||cs[1]||{};
+ const teamBlock=(x,label)=>'<div class="match-team"><div class="match-logo">'+crest(x.team)+'</div><b>'+esc(x.team?.displayName||x.team?.name||label)+'</b></div>';
+ $("#detail").innerHTML='<div class="match-competition">'+esc(currentGame.season?.name||$("#league").selectedOptions[0]?.textContent||"PARTIDO")+'</div><section class="match-scoreboard">'+teamBlock(home,"Local")+'<div class="match-center"><div class="match-score">'+esc(home.score??"–")+' <span>:</span> '+esc(away.score??"–")+'</div><div class="match-status">'+esc(currentGame.status?.type?.shortDetail||currentGame.status?.type?.detail||"Programado")+'</div></div>'+teamBlock(away,"Visitante")+'</section><div class="detail-tabs">'+[["overview","Resumen"],["lineups","Alineaciones"],["timeline","Minuto a minuto"],["venue","Estadio"],["h2h","Enfrentamientos"],["prediction","Pronóstico IA"]].map((x,i)=>'<button class="'+(i===0?"active":"")+'" data-tab="'+x[0]+'">'+x[1]+'</button>').join("")+'</div><div id="tabContent" class="placeholder">Cargando información del encuentro…</div>';
  $("#modal").classList.remove("hidden");document.body.style.overflow="hidden";await loadSummary();showTab("overview")
 };
 async function loadSummary(){
