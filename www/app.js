@@ -25,7 +25,7 @@ function init(){
  const saved=localStorage.getItem("sl-color");if(saved)setColor(saved);
  if(localStorage.getItem("sl-theme")==="light")document.body.classList.add("light");
  $("#dateLine").textContent="PARTIDOS DEL DÍA SELECCIONADO";renderDateStrip();
- $("#liveMenuBtn").onclick=()=>$("#liveMenu").classList.toggle("hidden");$("#liveOnlyBtn").onclick=()=>{liveOnly=!liveOnly;$("#liveOnlyBtn").classList.toggle("active",liveOnly);$("#liveOnlyBtn").textContent=liveOnly?"● MOSTRANDO TODOS LOS EN VIVO · TOCAR PARA QUITAR":"● VER TODOS LOS PARTIDOS EN VIVO";load()};document.querySelectorAll("#liveMenu [data-sport]").forEach(b=>b.onclick=()=>{sport=b.dataset.sport;$("#liveMenu").classList.add("hidden");$("#liveMenuBtn").textContent="EN VIVO · "+({soccer:"⚽ Fútbol",baseball:"⚾ MLB",basketball:"🏀 Baloncesto"}[sport])+" ▾";fillLeagues();load()});
+ $("#liveOnlyBtn").onclick=()=>{liveOnly=!liveOnly;$("#liveOnlyBtn").classList.toggle("active",liveOnly);$("#liveOnlyBtn").textContent=liveOnly?"● TODOS LOS DEPORTES EN VIVO · TOCAR PARA QUITAR":"● EN VIVO";load()};
  $("#league").onchange=load;$("#refresh").onclick=load;
  $("#themeBtn").onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("sl-theme",document.body.classList.contains("light")?"light":"dark")};
  $("#settingsBtn").onclick=()=>$("#settings").classList.remove("hidden");
