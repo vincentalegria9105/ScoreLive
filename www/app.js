@@ -37,7 +37,7 @@ function init(){
  $("#bottomNav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)});
  $("#favoriteSearch").addEventListener("input",renderFavoriteCatalog);
  $("#favoriteLeagues").addEventListener("change",renderFavoriteCatalog);
- fillLeagues();renderDateStrip();load();
+ fillLeagues();$("#favoriteLeagues").innerHTML='<option value="all">Todas las ligas</option>'+Object.entries(leagues).flatMap(([sp,arr])=>arr.map(([id,n])=>'<option value="'+sp+"|"+id+'">'+n+'</option>')).join("");renderDateStrip();load();
  // Actualiza los marcadores automáticamente mientras la app está visible.
  setInterval(()=>{if(!document.hidden){load().then(()=>refreshOpenMatch())}},20000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
