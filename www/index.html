@@ -6,6 +6,6 @@
 <section class="toolbar"><div><label for="league">COMPETICIÓN</label><select id="league"></select></div><button id="refresh">↻ Actualizar</button></section>
 <div class="date-line" id="dateLine"></div><section id="games" class="games"><div class="loading">Cargando partidos…</div></section>
 <section class="note"><b>ScoreLive</b><p>Los marcadores dependen de la disponibilidad de los proveedores de datos. Las alineaciones, estadísticas avanzadas y predicciones se mostrarán cuando exista una fuente fiable.</p></section></main>
-<div class="modal hidden" id="modal"><div class="sheet"><button class="close" id="close">✕</button><div id="detail"></div></div></div>
+<section class="match-screen hidden" id="modal" aria-label="Detalles del partido"><div class="match-sheet"><div class="match-nav"><button class="back-match" id="close" aria-label="Volver a los partidos">← Volver</button><span class="match-brand">SCORELIVE <i>EN VIVO</i></span></div><div id="detail"></div></div></section>
 <div class="modal hidden" id="settings"><div class="sheet"><button class="close" id="closeSettings">✕</button><h2>Apariencia</h2><p class="muted">Color de acento</p><div class="swatches" id="swatches"></div><p class="muted">El modo oscuro AMOLED usa fondo negro para ahorrar energía en pantallas compatibles.</p></div></div>
 <script src="app.js"></script></body></html>
