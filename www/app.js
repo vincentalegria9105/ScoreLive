@@ -73,7 +73,8 @@ async function loadSportScore(){
   const home={homeAway:"home",score:hs,team:{displayName:getName(h),abbreviation:h.abbreviation||h.short_name||"LOC",logo:h.logo||h.badge||h.crest||""}};
   const away={homeAway:"away",score:as,team:{displayName:getName(a),abbreviation:a.abbreviation||a.short_name||"VIS",logo:a.logo||a.badge||a.crest||""}};
   const st=m.status?.short||m.status?.name||m.status||m.state||"Programado";
-  return {id:String(m.id||m.match_id||m.slug||i),name:getName(a)+" vs "+getName(h),status:{type:{shortDetail:typeof st==="string"?st:"En directo",detail:typeof st==="string"?st:"Estado del partido"}},competitions:[{competitors:[away,home],venue:{fullName:m.venue?.name||m.venue||"Sede no publicada"}}],season:{name:m.competition?.name||m.league?.name||"Fútbol / Baloncesto"},_source:"sportscore",_slug:m.slug||m.match_slug||""};
+  const statusText=String(st),state=/live|in progress|playing|en juego|en directo/i.test(statusText)?"in":/final|finished|ended|finalizado/i.test(statusText)?"post":"pre";
+  return {id:String(m.id||m.match_id||m.slug||i),name:getName(a)+" vs "+getName(h),status:{type:{state,shortDetail:statusText,detail:statusText}},competitions:[{competitors:[away,home],venue:{fullName:m.venue?.name||m.venue||"Sede no publicada"}}],season:{name:m.competition?.name||m.league?.name||"Fútbol / Baloncesto"},_source:"sportscore",_slug:m.slug||m.match_slug||""};
  });
 }
 async function loadMlbStatsApi(){
@@ -87,7 +88,8 @@ async function loadMlbStatsApi(){
   const away={homeAway:"away",score:a.score??"–",team:{displayName:at.name||"Visitante",name:at.name,abbreviation:at.abbreviation,logo:at.id?"https://www.mlbstatic.com/team-logos/"+at.id+".svg":""}};
   const state=g.status?.detailedState||g.status?.abstractGameState||"Programado";
   const inning=g.linescore?.currentInning?(" · "+(g.linescore.inningState||"") +" "+g.linescore.currentInning):"";
-  return {id:String(g.gamePk),name:(at.name||"Visitante")+" vs "+(ht.name||"Local"),date:g.gameDate,status:{type:{shortDetail:state+inning,detail:state}},competitions:[{competitors:[away,home],venue:{fullName:g.venue?.name||"Sede por confirmar"}}],season:{name:String(g.season||selectedDate.getFullYear())},_source:"mlbstats"};
+  const abstractState=g.status?.abstractGameState||"Preview",gameState=abstractState==="Live"?"in":abstractState==="Final"?"post":"pre";
+  return {id:String(g.gamePk),name:(at.name||"Visitante")+" vs "+(ht.name||"Local"),date:g.gameDate,status:{type:{state:gameState,shortDetail:state+inning,detail:state}},competitions:[{competitors:[away,home],venue:{fullName:g.venue?.name||"Sede por confirmar"}}],season:{name:String(g.season||selectedDate.getFullYear())},_source:"mlbstats"};
  });
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
