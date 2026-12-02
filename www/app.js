@@ -151,6 +151,30 @@ async function loadSummary(force=false){
   summaryCache[cacheKey]=currentSummary;recordPossession();
  }catch(e){currentSummary={};}
 }
+function extractMatchEvents(summary){
+ const arrays=[summary?.plays?.items,summary?.plays,summary?.commentary?.items,summary?.commentary,summary?.keyEvents,summary?.scoringPlays];
+ const out=[];arrays.forEach(a=>{if(Array.isArray(a))out.push(...a);else if(Array.isArray(a?.items))out.push(...a.items)});
+ const seen=new Set();return out.filter(x=>{const k=JSON.stringify([x.id,x.clock?.displayValue,x.text,x.shortText]);if(seen.has(k))return false;seen.add(k);return true});
+}
+function eventDescription(x){
+ const type=String(x.type?.text||x.type?.name||x.type||x.result?.event||"");
+ const text=x.text||x.shortText||x.result?.description||x.result?.event||"";
+ const people=(x.participants||[]).map(p=>p.athlete?.displayName||p.player?.displayName||p.displayName||"").filter(Boolean);
+ return [translateEvent(type),text,x.athlete?.displayName||x.player?.displayName||"",people.join(", "),x.team?.displayName||""].filter(Boolean).join(" · ");
+}
+function renderMatchIncidents(summary){
+ const events=extractMatchEvents(summary).filter(x=>/goal|card|substitution|gol|tarjeta|cambio/i.test(String(x.type?.text||x.type||"")+" "+String(x.text||x.shortText||"")));
+ if(!events.length)return '<p>El proveedor todavía no ha publicado goles, tarjetas ni sustituciones detalladas para este encuentro.</p>';
+ return '<ul class="incident-list">'+events.map(x=>{
+  const raw=String(x.type?.text||x.type||x.text||"").toLowerCase(),sub=/substitution|sustituci|cambio/.test(raw),red=/red card|tarjeta roja/.test(raw),yellow=/yellow card|tarjeta amarilla/.test(raw);
+  const time=x.clock?.displayValue||x.time?.displayValue||x.minute||x.period?.displayValue||"";
+  const out=x.substitution?.out?.displayName||x.playerOut?.displayName||x.out?.displayName||x.participants?.[0]?.athlete?.displayName||"";
+  const incoming=x.substitution?.in?.displayName||x.playerIn?.displayName||x.in?.displayName||x.participants?.[1]?.athlete?.displayName||"";
+  const icon=sub?'<span class="event-icon out">↘</span><span class="event-icon in">↗</span>':red?'<span class="card-icon red"></span>':yellow?'<span class="card-icon yellow"></span>':"⚽";
+  const desc=sub?(out+" sale · "+incoming+" entra"):eventDescription(x);
+  return '<li><time>'+esc(time)+'</time><span class="incident-symbol">'+icon+'</span><span>'+esc(desc||"Incidencia")+'</span></li>';
+ }).join("")+'</ul>';
+}
 function showTab(tab){
  activeDetailTab=tab;
  document.querySelectorAll(".detail-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
@@ -158,7 +182,7 @@ function showTab(tab){
  if(!currentSummary){box.innerHTML="Consultando proveedor de estadísticas…";loadSummary().then(()=>showTab(tab));return}
  const c=currentGame?.competitions?.[0],cs=c?.competitors||[],names=teamNames();
  if(tab==="overview"){
-  box.innerHTML='<h3>Resumen del partido</h3><p>'+cs.map(x=>esc(x.team?.displayName||"Equipo")+" <b>"+esc(x.score??"–")+"</b>").join(" &nbsp; · &nbsp; ") +'</p><p>Estado: '+esc(spanishStatus(currentGame.status?.type?.detail||"Por confirmar"))+'</p><p>Competición: '+esc(currentGame.season?.name||$("#league").selectedOptions[0]?.textContent||"")+'</p>'+renderPossession(currentSummary)+'<div class="match-timeline"><b>Línea de tiempo del encuentro</b><span>'+esc(matchClock(currentGame))+'</span><small>Se actualiza automáticamente cada 20 segundos.</small></div><h3 class="stats-heading">Estadísticas del partido</h3>'+renderStats(currentSummary,names);
+  box.innerHTML='<h3>Resumen del partido</h3><p>'+cs.map(x=>esc(x.team?.displayName||"Equipo")+" <b>"+esc(x.score??"–")+"</b>").join(" &nbsp; · &nbsp; ") +'</p><p>Estado: '+esc(spanishStatus(currentGame.status?.type?.detail||"Por confirmar"))+'</p><p>Competición: '+esc(currentGame.season?.name||$("#league").selectedOptions[0]?.textContent||"")+'</p>'+renderPossession(currentSummary)+'<h3 class="stats-heading">Incidencias del encuentro</h3>'+renderMatchIncidents(currentSummary)+'<h3 class="stats-heading">Estadísticas del partido</h3>'+renderStats(currentSummary,names);
  }else if(tab==="stats"){
   const live=!!(currentGame?.status?.type?.state==="in"||currentGame?.status?.type?.description?.toLowerCase().includes("live"));
   box.innerHTML='<div class="stats-live-head"><h3>Estadísticas del partido</h3><span>'+(live?'<i class="live-dot"></i> EN VIVO · Se actualiza automáticamente':'Datos del encuentro')+'</span></div>'+renderStats(currentSummary,names)+'<p class="stats-updated">' +(navigator.onLine?'Fuente conectada · última consulta: '+new Date().toLocaleTimeString():'Sin conexión · se muestran los últimos datos disponibles')+'</p>';
