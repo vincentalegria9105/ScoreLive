@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 concurrency:
-  group: scorelive-android-build-icon-final
+  group: scorelive-android-build-pillow-final
   cancel-in-progress: false
 permissions:
   contents: read
@@ -24,63 +24,54 @@ jobs:
       - name: Validate JavaScript syntax
         run: node --check www/app.js
       - run: npx cap add android
-      - name: Create premium ScoreLive launcher icon
+      - name: Create premium ScoreLive launcher icons
         run: |
-          if ! command -v magick >/dev/null 2>&1; then
-            sudo apt-get update
-            sudo apt-get install -y imagemagick
-          fi
-          cat > /tmp/scorelive-icon.svg <<'SVG'
-          <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-            <defs>
-              <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#071326"/><stop offset="1" stop-color="#101d3b"/></linearGradient>
-              <linearGradient id="silver" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#9fb8d5"/><stop offset="1" stop-color="#e8f2ff"/></linearGradient>
-              <linearGradient id="gold"><stop stop-color="#fff0a8"/><stop offset=".5" stop-color="#d8a83c"/><stop offset="1" stop-color="#fff0a8"/></linearGradient>
-              <filter id="glow"><feGaussianBlur stdDeviation="18" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-            </defs>
-            <rect width="1024" height="1024" rx="210" fill="url(#bg)"/>
-            <circle cx="512" cy="430" r="300" fill="none" stroke="#1e83e8" stroke-width="12" opacity=".25"/>
-            <path d="M140 650 Q512 430 884 650" fill="none" stroke="#3989d8" stroke-width="9" opacity=".4"/>
-            <path d="M175 700 Q512 500 849 700" fill="none" stroke="#3989d8" stroke-width="5" opacity=".3"/>
-            <path d="M512 170 L570 230 L650 190 L640 285 L384 285 L374 190 L454 230 Z" fill="url(#gold)" stroke="#fff0b0" stroke-width="8"/>
-            <path d="M260 690 L260 430 Q260 300 390 300 L640 300 Q760 300 760 420 L760 500 L650 500 L650 425 Q650 400 620 400 L410 400 Q370 400 370 445 L370 475 Q370 515 420 515 L600 515 Q770 515 770 660 Q770 790 630 790 L350 790 Q245 790 245 680 Z" fill="none" stroke="url(#silver)" stroke-width="82" stroke-linejoin="round" filter="url(#glow)"/>
-            <path d="M520 455 L520 650 L675 552 Z" fill="#27a8ff" stroke="#d9f2ff" stroke-width="12" stroke-linejoin="round"/>
-            <g fill="#d9eaff" opacity=".95"><circle cx="210" cy="300" r="13"/><circle cx="810" cy="310" r="13"/><circle cx="180" cy="560" r="9"/><circle cx="845" cy="565" r="9"/></g>
-            <text x="512" y="900" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="94" font-weight="bold" fill="#f5f8ff">ScoreLive</text>
-            <path d="M240 930 H784" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
-          </svg>
-          SVG
-          # Adaptive launcher icon: foreground is separate from the background.
-          # Android 8+ uses this resource instead of ic_launcher.png.
-          cat > /tmp/scorelive-foreground.svg <<'SVG'
-          <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-            <path d="M650 350 C620 290 560 270 470 270 L420 270 C300 270 250 340 250 420 C250 500 310 540 410 560 L540 585 C590 595 610 615 610 650 C610 690 580 715 520 715 L420 715 C350 715 320 690 300 650 L220 700 C260 780 330 820 430 820 L540 820 C660 820 730 750 730 650 C730 550 660 505 560 485 L430 460 C385 450 365 435 365 405 C365 370 395 350 450 350 L540 350 C590 350 620 370 645 405 Z" fill="#dcecff"/>
-            <path d="M330 190 L390 245 L455 205 L450 300 L574 300 L569 205 L634 245 L694 190 L675 335 L349 335 Z" fill="#e0b44c"/>
-            <path d="M485 480 L485 675 L650 575 Z" fill="#27a8ff"/>
-          </svg>
-          SVG
-          for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
-            set -- $spec
-            density=$1
-            size=$2
-            dir="android/app/src/main/res/mipmap-$density"
-            mkdir -p "$dir"
-            magick -background none /tmp/scorelive-icon.svg -resize "${size}x${size}^" -gravity center -extent "${size}x${size}" "$dir/ic_launcher.png"
-            cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
-          done
-          # 108dp adaptive foreground sizes for each Android density.
-          for spec in "mdpi 108" "hdpi 162" "xhdpi 216" "xxhdpi 324" "xxxhdpi 432"; do
-            set -- $spec
-            density=$1
-            size=$2
-            dir="android/app/src/main/res/mipmap-$density"
-            magick -background none /tmp/scorelive-foreground.svg -resize "${size}x${size}" "$dir/ic_launcher_foreground.png"
-          done
-          cat > android/app/src/main/res/drawable/ic_launcher_background.xml <<'XML'
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-            <solid android:color="#071326"/>
-          </shape>
-          XML
+          python3 -c "from PIL import Image, ImageDraw, ImageFont" || python3 -m pip install --user Pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          import os
+          root = "android/app/src/main/res"
+          sizes = {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}
+          foreground_sizes = {"mdpi":108,"hdpi":162,"xhdpi":216,"xxhdpi":324,"xxxhdpi":432}
+          font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+          def font(px):
+              try: return ImageFont.truetype(font_path, max(8,int(px)))
+              except: return ImageFont.load_default()
+          def crown(draw, s, y=0.20):
+              pts=[(.30*s,.34*s),(.30*s,.22*s),(.40*s,.29*s),(.50*s,.18*s),(.60*s,.29*s),(.70*s,.22*s),(.70*s,.34*s)]
+              draw.polygon(pts, fill="#e0b44c")
+              draw.rounded_rectangle((.30*s,.33*s,.70*s,.39*s), radius=.02*s, fill="#f5d77b")
+          def foreground(size):
+              scale=4; s=size*scale
+              im=Image.new("RGBA",(s,s),(0,0,0,0)); d=ImageDraw.Draw(im)
+              d.ellipse((.16*s,.14*s,.84*s,.86*s), outline=(45,139,220,105), width=max(2,int(.012*s)))
+              d.text((.48*s,.57*s),"S",font=font(.78*s),fill="#dcecff",anchor="mm",stroke_width=max(1,int(.008*s)),stroke_fill="#8ba9ca")
+              crown(d,s)
+              d.polygon([(.53*s,.45*s),(.53*s,.68*s),(.73*s,.565*s)],fill="#27a8ff")
+              return im.resize((size,size),Image.Resampling.LANCZOS)
+          def standard(size):
+              scale=4;s=size*scale
+              im=Image.new("RGBA",(s,s),(0,0,0,0));d=ImageDraw.Draw(im)
+              d.rounded_rectangle((0,0,s-1,s-1),radius=.22*s,fill="#071326")
+              d.ellipse((.12*s,.08*s,.88*s,.86*s),outline="#1e83e8",width=max(2,int(.014*s)))
+              d.text((.47*s,.55*s),"S",font=font(.70*s),fill="#dcecff",anchor="mm")
+              crown(d,s)
+              d.polygon([(.53*s,.45*s),(.53*s,.68*s),(.73*s,.565*s)],fill="#27a8ff")
+              if size>=96:
+                  d.text((.50*s,.91*s),"ScoreLive",font=font(.105*s),fill="#f5f8ff",anchor="mm")
+              return im.resize((size,size),Image.Resampling.LANCZOS).convert("RGB")
+          for density,size in sizes.items():
+              folder=os.path.join(root,"mipmap-"+density);os.makedirs(folder,exist_ok=True)
+              icon=standard(size)
+              icon.save(os.path.join(folder,"ic_launcher.png"),optimize=True)
+              icon.save(os.path.join(folder,"ic_launcher_round.png"),optimize=True)
+          for density,size in foreground_sizes.items():
+              folder=os.path.join(root,"mipmap-"+density);os.makedirs(folder,exist_ok=True)
+              foreground(size).save(os.path.join(folder,"ic_launcher_foreground.png"),optimize=True)
+          os.makedirs(os.path.join(root,"drawable"),exist_ok=True)
+          with open(os.path.join(root,"drawable","ic_launcher_background.xml"),"w") as f:
+              f.write('<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#071326"/></shape>')
+          PY
       - run: npx cap sync android
       - name: Build and verify Android APK
         run: |
