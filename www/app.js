@@ -84,9 +84,10 @@ async function loadSummary(){
  const id=currentGame?.id;if(!id)return;
  if(summaryCache[id]){currentSummary=summaryCache[id];return}
  try{
-  if(currentGame?._source==="sportscore"&&currentGame?._slug){
+  if(currentGame?._source==="sportscore"){
    const sportName=sport==="soccer"?"football":"basketball";
-   const r=await fetch("https://sportscore.com/api/widget/match/?sport="+sportName+"&slug="+encodeURIComponent(currentGame._slug)+"&src=scorelive");
+   const lookup=currentGame._slug?("slug="+encodeURIComponent(currentGame._slug)):("id="+encodeURIComponent(id));
+   const r=await fetch("https://sportscore.com/api/widget/match/?sport="+sportName+"&"+lookup+"&src=scorelive");
    if(!r.ok)throw Error("detail unavailable");
    const raw=await r.json(),m=raw.match||raw;
    currentSummary={...m,rosters:m.rosters||m.lineups||m.teams,plays:m.plays||m.timeline||m.events,headToHead:m.head_to_head||m.headToHead,predictor:m.prediction||m.predictions||m.odds,gameInfo:m.gameInfo||{venue:m.venue,attendance:m.attendance}};
