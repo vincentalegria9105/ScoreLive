@@ -11,6 +11,38 @@ function renderDateStrip(){const el=$("#datePicker");if(!el)return;const today=n
 const colors=["#b7f34a","#ffd43b","#4b9cff","#ff555d","#ff8b42","#b08b45","#a77bff","#ff75b7"];
 const sportPath=()=>sport==="baseball"?"baseball/mlb":sport==="basketball"?"basketball/"+$("#league").value:"soccer/"+$("#league").value;
 function setColor(c){document.documentElement.style.setProperty("--accent",c);localStorage.setItem("sl-color",c);document.querySelectorAll(".swatch").forEach(b=>b.classList.toggle("selected",b.dataset.c===c))}
+
+function applyTheme(theme){
+ document.body.classList.toggle("light",theme==="light");
+ document.body.classList.toggle("amoled",theme==="amoled");
+ localStorage.setItem("sl-theme",theme);
+ const sel=$("#themeSelect");if(sel)sel.value=theme;
+}
+const uiText={
+ es:{home:"Inicio",favorites:"Favoritos",settings:"Configuración",settingsTitle:"Configuración",appearance:"Apariencia",accent:"Color de la aplicación",theme:"Tema",language:"Idioma",support:"Ayuda y soporte",type:"Tipo de reporte",details:"Cuéntanos qué ocurrió",send:"Enviar reporte",directory:"Equipos de esta competición",hint:"Describe el error o tu sugerencia. Se abrirá GitHub para enviar el reporte."},
+ en:{home:"Home",favorites:"Favorites",settings:"Settings",settingsTitle:"Settings",appearance:"Appearance",accent:"App color",theme:"Theme",language:"Language",support:"Help & support",type:"Report type",details:"Tell us what happened",send:"Send report",directory:"Teams in this competition",hint:"Describe the issue or suggestion. GitHub will open so you can submit it."},
+ pt:{home:"Início",favorites:"Favoritos",settings:"Configurações",settingsTitle:"Configurações",appearance:"Aparência",accent:"Cor do aplicativo",theme:"Tema",language:"Idioma",support:"Ajuda e suporte",type:"Tipo de relato",details:"Conte o que aconteceu",send:"Enviar relato",directory:"Equipes desta competição",hint:"Descreva o erro ou sugestão. O GitHub será aberto para enviar o relato."}
+};
+function applyLanguage(lang){
+ localStorage.setItem("sl-language",lang);document.documentElement.lang=lang;
+ const t=uiText[lang]||uiText.es;
+ const put=(id,value)=>{const el=$("#"+id);if(el)el.textContent=value;};
+ put("navHome",t.home);put("navFavorites",t.favorites);put("navSettings",t.settings);
+ put("settingsTitle",t.settingsTitle);put("appearanceTitle",t.appearance);put("accentLabel",t.accent);
+ put("themeLabel",t.theme);put("languageLabel",t.language);put("supportTitle",t.support);
+ put("reportTypeLabel",t.type);put("reportTextLabel",t.details);put("sendFeedback",t.send);
+ put("directoryTitle",t.directory);put("feedbackHint",t.hint);
+ const input=$("#favoriteSearch");if(input)input.placeholder=lang==="en"?"Search team or league…":lang==="pt"?"Buscar equipe ou liga…":"Buscar equipo o liga…";
+}
+function sendFeedback(){
+ const type=$("#feedbackType").value,detail=$("#feedbackText").value.trim();
+ if(!detail){$("#feedbackText").focus();return;}
+ const title="[ScoreLive] "+type+": "+detail.slice(0,65);
+ const body="Tipo: "+type+"\n\nDescripción:\n"+detail+"\n\nVersión: 1.0\nIdioma: "+(localStorage.getItem("sl-language")||"es")+"\nTema: "+(localStorage.getItem("sl-theme")||"dark")+"\nPlataforma: "+navigator.userAgent+"\nConexión: "+(navigator.onLine?"online":"offline");
+ const url="https://github.com/vincentalegria9105/ScoreLive/issues/new?title="+encodeURIComponent(title)+"&body="+encodeURIComponent(body);
+ window.open(url,"_blank","noopener");
+}
+
 function updateNetworkStatus(message){
  let bar=$("#networkStatus");
  if(!bar){bar=document.createElement("div");bar.id="networkStatus";bar.setAttribute("role","status");document.querySelector("header").insertAdjacentElement("afterend",bar)}
@@ -23,13 +55,18 @@ function init(){
  window.addEventListener("offline",()=>{updateNetworkStatus();$("#games").innerHTML="<div class=empty>Estás sin conexión a internet. Conéctate para consultar los marcadores en directo.</div>"});
  window.addEventListener("online",()=>{updateNetworkStatus();load()});
  const saved=localStorage.getItem("sl-color");if(saved)setColor(saved);
- if(localStorage.getItem("sl-theme")==="light")document.body.classList.add("light");
+ applyTheme(localStorage.getItem("sl-theme")||"dark");applyLanguage(localStorage.getItem("sl-language")||"es");
  $("#dateLine").textContent="PARTIDOS DEL DÍA SELECCIONADO";renderDateStrip();
  $("#liveOnlyBtn").onclick=()=>{liveOnly=!liveOnly;$("#liveOnlyBtn").classList.toggle("active",liveOnly);$("#liveOnlyBtn").textContent=liveOnly?"● TODOS LOS DEPORTES EN VIVO · TOCAR PARA QUITAR":"● EN VIVO";load()};
- $("#league").onchange=()=>{document.querySelectorAll("[data-sport]").forEach(b=>b.classList.toggle("active",b.dataset.sport===sport&&b.dataset.league===$("#league").value));load()};$("#refresh").onclick=load;document.querySelectorAll("[data-sport]").forEach(b=>b.onclick=()=>{sport=b.dataset.sport;liveOnly=false;$("#liveOnlyBtn").classList.remove("active");$("#liveOnlyBtn").textContent="● EN VIVO";fillLeagues();$("#league").value=b.dataset.league||leagues[sport][0][0];document.querySelectorAll("[data-sport]").forEach(x=>x.classList.toggle("active",x===b));load()});
- $("#themeBtn").onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("sl-theme",document.body.classList.contains("light")?"light":"dark")};
- $("#settingsBtn").onclick=()=>$("#settings").classList.remove("hidden");
- $("#closeSettings").onclick=()=>$("#settings").classList.add("hidden");
+ $("#league").onchange=()=>{renderHomeTeams();document.querySelectorAll("[data-sport]").forEach(b=>b.classList.toggle("active",b.dataset.sport===sport&&b.dataset.league===$("#league").value));load()};$("#refresh").onclick=load;document.querySelectorAll("[data-sport]").forEach(b=>b.onclick=()=>{sport=b.dataset.sport;liveOnly=false;$("#liveOnlyBtn").classList.remove("active");$("#liveOnlyBtn").textContent="● EN VIVO";fillLeagues();$("#league").value=b.dataset.league||leagues[sport][0][0];document.querySelectorAll("[data-sport]").forEach(x=>x.classList.toggle("active",x===b));load()});
+ $("#themeBtn").onclick=()=>applyTheme(document.body.classList.contains("light")?"dark":"light");
+ $("#settingsBtn").onclick=()=>showPage("settingsPage");
+ $("#closeSettings").onclick=()=>showPage("home");
+ $("#themeSelect").value=localStorage.getItem("sl-theme")||"dark";
+ $("#themeSelect").onchange=e=>applyTheme(e.target.value);
+ $("#languageSelect").value=localStorage.getItem("sl-language")||"es";
+ $("#languageSelect").onchange=e=>applyLanguage(e.target.value);
+ $("#sendFeedback").onclick=sendFeedback;
  $("#close").onclick=()=>{$("#modal").classList.add("hidden");document.body.style.overflow=""};
  $("#swatches").innerHTML=colors.map(c=>'<button class="swatch" style="background:'+c+'" data-c="'+c+'" aria-label="Color"></button>').join("");
  document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>setColor(b.dataset.c));
@@ -37,7 +74,7 @@ function init(){
  $("#bottomNav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)});
  $("#favoriteSearch").addEventListener("input",renderFavoriteCatalog);
  $("#favoriteLeagues").addEventListener("change",renderFavoriteCatalog);
- fillLeagues();$("#favoriteLeagues").innerHTML='<option value="all">Todas las ligas</option>'+Object.entries(leagues).flatMap(([sp,arr])=>arr.map(([id,n])=>'<option value="'+sp+"|"+id+'">'+n+'</option>')).join("");renderDateStrip();load();
+ fillLeagues();$("#favoriteLeagues").innerHTML='<option value="all">Todas las ligas</option>'+Object.entries(leagues).flatMap(([sp,arr])=>arr.map(([id,n])=>'<option value="'+sp+"|"+id+'">'+n+'</option>')).join("");renderDateStrip();load();loadFavoriteCatalog();
  // Actualiza los marcadores automáticamente mientras la app está visible.
  setInterval(()=>{if(!document.hidden){load().then(()=>refreshOpenMatch())}},20000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
@@ -106,46 +143,57 @@ function crest(t){const logo=teamLogo(t);return logo?'<img class="crest-img" src
 function favoriteKey(t,sp,lg){return [sp,lg,String(t?.id||t?.displayName||t?.name||"")].join("|")}
 function isFav(t,sp,lg){return favorites.includes(favoriteKey(t,sp,lg))}
 function toggleFav(t,sp,lg){const k=favoriteKey(t,sp,lg);favorites=favorites.includes(k)?favorites.filter(x=>x!==k):favorites.concat(k);localStorage.setItem("sl-favorites",JSON.stringify(favorites));render();renderFavoriteCatalog()}
-function showPage(p){$("#homePage").classList.toggle("hidden",p!=="home");$("#favoritesPage").classList.toggle("hidden",p!=="favorites");document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===p));if(p==="favorites")loadFavoriteCatalog()}
-async function loadFavoriteCatalog() {
-  if (favoriteCatalog.length) { renderFavoriteCatalog(); return; }
-  $("#favoriteTeams").innerHTML = '<div class="loading">Buscando equipos de las ligas…</div>';
-  const all = Object.entries(leagues).flatMap(([sp, arr]) => arr.map(([lg, name]) => ({ sp, lg, name })));
-  const results = await Promise.allSettled(all.map(async (league) => {
-    const path = league.sp === "baseball" ? "baseball/mlb" : league.sp + "/" + league.lg;
-    const base = "https://site.api.espn.com/apis/site/v2/sports/" + path;
-    let teams = [];
-    try {
-      const response = await fetch(base + "/teams?limit=500");
-      if (response.ok) {
-        const data = await response.json();
-        teams = (data.sports?.[0]?.leagues?.[0]?.teams || data.teams || []).map(item => item.team || item);
-      }
-    } catch (error) {}
-    if (!teams.length) {
-      const response = await fetch(base + "/scoreboard?dates=" + dateKey(selectedDate) + "&limit=500");
-      if (!response.ok) return [];
-      const data = await response.json();
-      teams = (data.events || []).flatMap(game => (game.competitions?.[0]?.competitors || []).map(team => team.team));
-    }
-    return teams.map(team => ({ team, sp: league.sp, lg: league.lg, league: league.name }));
+function showPage(p){$("#homePage").classList.toggle("hidden",p!=="home");$("#favoritesPage").classList.toggle("hidden",p!=="favorites");$("#settingsPage")?.classList.toggle("hidden",p!=="settingsPage");document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===p));if(p==="favorites")loadFavoriteCatalog();}
+function collectTeamObjects(data) {
+ const found=[],seen=new Set();
+ const visit=node=>{
+  if(!node||typeof node!=="object")return;
+  if(Array.isArray(node)){node.forEach(visit);return;}
+  const name=node.displayName||node.display_name||node.fullName||node.name;
+  const id=node.id||node.uid||node.slug;
+  if(name&&id&&(node.abbreviation||node.logo||node.logos||node.links||node.color||node.record)){
+   const key=String(id);if(!seen.has(key)){seen.add(key);found.push(node);}
+  }
+  Object.values(node).forEach(visit);
+ };
+ visit(data);return found;
+}
+async function loadFavoriteCatalog(force=false){
+ if(favoriteCatalog.length&&!force){renderFavoriteCatalog();renderHomeTeams();return;}
+ const box=$("#favoriteTeams");if(box)box.innerHTML='<div class="loading">Buscando equipos de las ligas…</div>';
+ const all=Object.entries(leagues).flatMap(([sp,arr])=>arr.map(([lg,name])=>({sp,lg,name})));
+ const collected=[];
+ for(let i=0;i<all.length;i+=5){
+  const batch=all.slice(i,i+5);
+  const results=await Promise.allSettled(batch.map(async league=>{
+   const path=league.sp==="baseball"?"baseball/mlb":league.sp+"/"+league.lg;
+   const base="https://site.api.espn.com/apis/site/v2/sports/"+path;
+   let teams=[];
+   try{const r=await fetch(base+"/teams?limit=1000");if(r.ok)teams=collectTeamObjects(await r.json());}catch(e){}
+   if(!teams.length){
+    try{const r=await fetch(base+"/scoreboard?dates="+dateKey(selectedDate)+"&limit=500");if(r.ok){const d=await r.json();teams=(d.events||[]).flatMap(g=>(g.competitions?.[0]?.competitors||[]).map(x=>x.team).filter(Boolean));}}catch(e){}
+   }
+   return teams.map(team=>({team,sp:league.sp,lg:league.lg,league:league.name}));
   }));
-  favoriteCatalog = results.filter(result => result.status === "fulfilled").flatMap(result => result.value);
-  const seen = new Set();
-  favoriteCatalog = favoriteCatalog.filter(item => {
-    const key = favoriteKey(item.team, item.sp, item.lg);
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-  renderFavoriteCatalog();
+  collected.push(...results.filter(x=>x.status==="fulfilled").flatMap(x=>x.value));
+ }
+ const seen=new Set();
+ favoriteCatalog=collected.filter(x=>{const k=favoriteKey(x.team,x.sp,x.lg);if(!x.team||!k.split("|").pop()||seen.has(k))return false;seen.add(k);return true;});
+ renderFavoriteCatalog();renderHomeTeams();
+ if(!favoriteCatalog.length&&box)box.innerHTML='<p class="empty">No se pudo obtener el catálogo ahora. Comprueba tu conexión y toca Reintentar.</p><button class="retry-catalog" onclick="loadFavoriteCatalog(true)">↻ Reintentar</button>';
+}
+function renderHomeTeams(){
+ const box=$("#homeTeamDirectory");if(!box)return;
+ const items=favoriteCatalog.filter(x=>x.sp===sport&&x.lg===$("#league").value);
+ box.innerHTML=items.length?items.map(x=>'<button class="home-team" data-team-key="'+esc(favoriteKey(x.team,x.sp,x.lg))+'">'+crest(x.team)+'<span>'+esc(x.team.displayName||x.team.name||"Equipo")+'</span><strong>'+(isFav(x.team,x.sp,x.lg)?"★":"☆")+'</strong></button>').join(""):'<p class="empty">No hay equipos publicados para esta competición o aún se están cargando.</p>';
+ box.querySelectorAll("[data-team-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.teamKey;favorites=favorites.includes(k)?favorites.filter(v=>v!==k):favorites.concat(k);localStorage.setItem("sl-favorites",JSON.stringify(favorites));renderHomeTeams();renderFavoriteCatalog();});
 }
 function renderFavoriteCatalog(){
  const box=$("#favoriteTeams");if(!box)return;const q=($("#favoriteSearch").value||"").toLowerCase(),lg=$("#favoriteLeagues").value||"all";
  const items=favoriteCatalog.filter(x=>(lg==="all"||lg===x.sp+"|"+x.lg)&&(!q||String(x.team?.displayName||x.team?.name||"").toLowerCase().includes(q)||x.league.toLowerCase().includes(q)));
  box.innerHTML=items.length?items.map(x=>'<button class="favorite-team" data-key="'+esc(favoriteKey(x.team,x.sp,x.lg))+'"><span>'+crest(x.team)+'<span><b>'+esc(x.team?.displayName||x.team?.name||"Equipo")+'</b><small>'+esc(x.league)+'</small></span></span><strong>'+(isFav(x.team,x.sp,x.lg)?"★":"☆")+'</strong></button>').join(""):'<p class="empty">No hay equipos para mostrar con ese filtro.</p>';
  box.querySelectorAll("[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key;favorites=favorites.includes(k)?favorites.filter(x=>x!==k):favorites.concat(k);localStorage.setItem("sl-favorites",JSON.stringify(favorites));renderFavoriteCatalog();render()});
- $("#favoriteCount").textContent=favoriteCatalog.filter(x=>isFav(x.team,x.sp,x.lg)).length+" equipos guardados";
+ $("#favoriteCount").textContent=favoriteCatalog.filter(x=>isFav(x.team,x.sp,x.lg)).length+" "+(localStorage.getItem("sl-language")==="en"?"teams saved":localStorage.getItem("sl-language")==="pt"?"equipes salvas":"equipos guardados");
 }
 async function loadFavoriteFixtures(){
  const day=dateKey(selectedDate),cached=favoriteFixtureCache[day];
