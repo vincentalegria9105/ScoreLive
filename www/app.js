@@ -1,10 +1,13 @@
 const $=s=>document.querySelector(s);
 const leagues={
- soccer:[["eng.1","Premier League"],["esp.1","LaLiga"],["ger.1","Bundesliga"],["ita.1","Serie A"],["fra.1","Ligue 1"],["ned.1","Eredivisie"],["por.1","Primeira Liga"],["bel.1","Pro League"],["tur.1","Super Lig"],["sco.1","Scottish Premiership"],["uefa.champions","Champions League"],["uefa.europa","Europa League"],["uefa.europa.conf","Conference League"],["eng.2","Championship"],["esp.2","LaLiga 2"],["ger.2","2. Bundesliga"],["ita.2","Serie B"],["fra.2","Ligue 2"],["ned.2","Eerste Divisie"],["eng.3","League One · Inglaterra"],["eng.4","League Two · Inglaterra"],["ger.3","3. Liga · Alemania"],["ita.3","Serie C · Italia"],["fra.3","National · Francia"],["por.2","Liga Portugal 2"],["arg.2","Primera Nacional · Argentina"],["mex.2","Liga de Expansión · México"],["usa.usl.1","USL Championship · EE. UU."],["jpn.2","J2 League · Japón"],["bra.1","Brasil · Série A"],["bra.2","Brasil · Série B"],["arg.1","Argentina · Primera"]],
+ soccer:[["eng.1","Premier League"],["esp.1","LaLiga"],["ger.1","Bundesliga"],["ita.1","Serie A"],["fra.1","Ligue 1"],["eng.fa","FA Cup · Inglaterra"],["esp.copa_del_rey","Copa del Rey · España"],["ita.coppa_italia","Coppa Italia · Italia"],["ger.dfb_pokal","DFB-Pokal · Alemania"],["fra.coupe_de_france","Copa de Francia"],["ned.1","Eredivisie"],["por.1","Primeira Liga"],["bel.1","Pro League"],["tur.1","Super Lig"],["sco.1","Scottish Premiership"],["uefa.champions","Champions League"],["uefa.europa","Europa League"],["uefa.europa.conf","Conference League"],["eng.2","Championship"],["esp.2","LaLiga 2"],["ger.2","2. Bundesliga"],["ita.2","Serie B"],["fra.2","Ligue 2"],["ned.2","Eerste Divisie"],["eng.3","League One · Inglaterra"],["eng.4","League Two · Inglaterra"],["ger.3","3. Liga · Alemania"],["ita.3","Serie C · Italia"],["fra.3","National · Francia"],["por.2","Liga Portugal 2"],["arg.2","Primera Nacional · Argentina"],["mex.2","Liga de Expansión · México"],["usa.usl.1","USL Championship · EE. UU."],["jpn.2","J2 League · Japón"],["bra.1","Brasil · Série A"],["bra.2","Brasil · Série B"],["arg.1","Argentina · Primera"]],
  baseball:[["mlb","Major League Baseball"]],
  basketball:[["nba","NBA"],["wnba","WNBA"],["euroleague","EuroLeague"]]
 };
-let sport="soccer",games=[],currentGame=null,currentSummary=null,summaryCache={},loadSequence=0;
+let sport="soccer",games=[],currentGame=null,currentSummary=null,summaryCache={},loadSequence=0,selectedDate=new Date();
+function dateKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("");}
+function dateISO(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
+function renderDateStrip(){const el=$("#datePicker");if(!el)return;const today=new Date();el.innerHTML=Array.from({length:7},(_,i)=>{const d=new Date(today);d.setDate(today.getDate()+i);const key=dateISO(d),active=key===dateISO(selectedDate);return '<button class="day-chip '+(active?"active":"") +'" data-date="'+key+'"><b>'+(i===0?"HOY":d.toLocaleDateString("es",{weekday:"short"}).toUpperCase())+'</b><span>'+d.toLocaleDateString("es",{day:"2-digit",month:"short"})+'</span></button>'}).join("");el.querySelectorAll("[data-date]").forEach(b=>b.onclick=()=>{selectedDate=new Date(b.dataset.date+"T12:00:00");renderDateStrip();load()});}
 const colors=["#b7f34a","#ffd43b","#4b9cff","#ff555d","#ff8b42","#b08b45","#a77bff","#ff75b7"];
 const sportPath=()=>sport==="baseball"?"baseball/mlb":sport==="basketball"?"basketball/"+$("#league").value:"soccer/"+$("#league").value;
 function setColor(c){document.documentElement.style.setProperty("--accent",c);localStorage.setItem("sl-color",c);document.querySelectorAll(".swatch").forEach(b=>b.classList.toggle("selected",b.dataset.c===c))}
@@ -21,7 +24,7 @@ function init(){
  window.addEventListener("online",()=>{updateNetworkStatus();load()});
  const saved=localStorage.getItem("sl-color");if(saved)setColor(saved);
  if(localStorage.getItem("sl-theme")==="light")document.body.classList.add("light");
- $("#dateLine").textContent=new Date().toLocaleDateString("es",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+ $("#dateLine").textContent="PARTIDOS DEL DÍA SELECCIONADO";renderDateStrip();
  $("#liveMenuBtn").onclick=()=>$("#liveMenu").classList.toggle("hidden");document.querySelectorAll("#liveMenu [data-sport]").forEach(b=>b.onclick=()=>{sport=b.dataset.sport;$("#liveMenu").classList.add("hidden");$("#liveMenuBtn").textContent="EN VIVO · "+({soccer:"⚽ Fútbol",baseball:"⚾ MLB",basketball:"🏀 Baloncesto"}[sport])+" ▾";fillLeagues();load()});
  $("#league").onchange=load;$("#refresh").onclick=load;
  $("#themeBtn").onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("sl-theme",document.body.classList.contains("light")?"light":"dark")};
@@ -31,7 +34,7 @@ function init(){
  $("#swatches").innerHTML=colors.map(c=>'<button class="swatch" style="background:'+c+'" data-c="'+c+'" aria-label="Color"></button>').join("");
  document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>setColor(b.dataset.c));
  $("#detail").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)});
- fillLeagues();load();\n // Actualiza los marcadores automáticamente mientras la app está visible.\n setInterval(()=>{if(!document.hidden)load()},20000);\n document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});\n if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+ fillLeagues();renderDateStrip();load();\n // Actualiza los marcadores automáticamente mientras la app está visible.\n setInterval(()=>{if(!document.hidden)load()},20000);\n document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});\n if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 function fillLeagues(){$("#league").innerHTML=leagues[sport].map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join("")}
 function apiBase(){return "https://site.api.espn.com/apis/site/v2/sports/"+sportPath()}
@@ -40,7 +43,7 @@ async function load(){
  if(!navigator.onLine){updateNetworkStatus();$("#games").innerHTML="<div class=empty>Estás sin conexión a internet. Conéctate para consultar los marcadores en directo.</div>";return}
  updateNetworkStatus();
  $("#games").innerHTML='<div class="loading">Buscando marcadores…</div>';
- const url="https://site.api.espn.com/apis/site/v2/sports/"+(requestedSport==="baseball"?"baseball/mlb":requestedSport==="basketball"?"basketball/"+league:"soccer/"+league)+"/scoreboard";
+ const url="https://site.api.espn.com/apis/site/v2/sports/"+(requestedSport==="baseball"?"baseball/mlb":requestedSport==="basketball"?"basketball/"+league:"soccer/"+league)+"/scoreboard?dates="+dateKey(selectedDate)+"&limit=500";
  let result=[],loaded=false;
  try{const r=await fetch(url);if(!r.ok)throw Error("No disponible");const data=await r.json();result=data.events||[];loaded=result.length>0}catch(e){}
  if(requestId!==loadSequence)return;
@@ -70,7 +73,7 @@ async function loadSportScore(){
  });
 }
 async function loadMlbStatsApi(){
- const d=new Date(),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+ const date=dateISO(selectedDate);
  const endpoint="https://statsapi.mlb.com/api/v1/schedule?sportId=1&date="+date+"&hydrate=team,venue,linescore";
  const r=await fetch(endpoint);if(!r.ok)throw Error("MLB StatsAPI no disponible");
  const data=await r.json(),list=(data.dates||[]).flatMap(x=>x.games||[]);
