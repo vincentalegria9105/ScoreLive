@@ -34,7 +34,11 @@ function init(){
  $("#swatches").innerHTML=colors.map(c=>'<button class="swatch" style="background:'+c+'" data-c="'+c+'" aria-label="Color"></button>').join("");
  document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>setColor(b.dataset.c));
  $("#detail").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)});
- fillLeagues();renderDateStrip();load();\n // Actualiza los marcadores automáticamente mientras la app está visible.\n setInterval(()=>{if(!document.hidden){load();refreshOpenMatch()}},20000);\n document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});\n if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+ fillLeagues();renderDateStrip();load();
+ // Actualiza los marcadores automáticamente mientras la app está visible.
+ setInterval(()=>{if(!document.hidden){load();refreshOpenMatch()}},20000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 function fillLeagues(){$("#league").innerHTML=leagues[sport].map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join("")}
 function apiBase(){return "https://site.api.espn.com/apis/site/v2/sports/"+sportPath()}
