@@ -87,7 +87,7 @@ async function loadMlbStatsApi(){
   const away={homeAway:"away",score:a.score??"–",team:{displayName:at.name||"Visitante",name:at.name,abbreviation:at.abbreviation,logo:at.id?"https://www.mlbstatic.com/team-logos/"+at.id+".svg":""}};
   const state=g.status?.detailedState||g.status?.abstractGameState||"Programado";
   const inning=g.linescore?.currentInning?(" · "+(g.linescore.inningState||"") +" "+g.linescore.currentInning):"";
-  return {id:String(g.gamePk),name:(at.name||"Visitante")+" vs "+(ht.name||"Local"),date:g.gameDate,status:{type:{shortDetail:state+inning,detail:state}},competitions:[{competitors:[away,home],venue:{fullName:g.venue?.name||"Sede por confirmar"}}],season:{name:String(g.season||d.getFullYear())}};
+  return {id:String(g.gamePk),name:(at.name||"Visitante")+" vs "+(ht.name||"Local"),date:g.gameDate,status:{type:{shortDetail:state+inning,detail:state}},competitions:[{competitors:[away,home],venue:{fullName:g.venue?.name||"Sede por confirmar"}}],season:{name:String(g.season||selectedDate.getFullYear())},_source:"mlbstats"};
  });
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
