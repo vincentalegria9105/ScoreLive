@@ -23,13 +23,13 @@ jobs:
           java-version: '17'
       - name: Install dependencies
         run: npm install
+      - name: Add Android platform
+        run: npx cap add android
       - name: Generate launcher icon assets
         run: |
           mkdir -p assets
           node -e "require('sharp')('www/icon.svg').resize(1024,1024).png().toFile('assets/icon-only.png')"
           npx capacitor-assets generate --android
-      - name: Add Android platform
-        run: npx cap add android
       - name: Sync Capacitor
         run: npx cap sync android
       - name: Install Gradle
