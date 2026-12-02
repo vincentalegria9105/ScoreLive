@@ -26,7 +26,7 @@ function init(){
  if(localStorage.getItem("sl-theme")==="light")document.body.classList.add("light");
  $("#dateLine").textContent="PARTIDOS DEL DÍA SELECCIONADO";renderDateStrip();
  $("#liveOnlyBtn").onclick=()=>{liveOnly=!liveOnly;$("#liveOnlyBtn").classList.toggle("active",liveOnly);$("#liveOnlyBtn").textContent=liveOnly?"● TODOS LOS DEPORTES EN VIVO · TOCAR PARA QUITAR":"● EN VIVO";load()};
- $("#league").onchange=load;$("#refresh").onclick=load;document.querySelectorAll("[data-sport]").forEach(b=>b.onclick=()=>selectSport(b.dataset.sport));
+ $("#league").onchange=load;$("#refresh").onclick=load;document.querySelectorAll("[data-sport]").forEach(b=>b.onclick=()=>{selectSport(b.dataset.sport);if(b.dataset.league){$("#league").value=b.dataset.league;load()}});
  $("#themeBtn").onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("sl-theme",document.body.classList.contains("light")?"light":"dark")};
  $("#settingsBtn").onclick=()=>$("#settings").classList.remove("hidden");
  $("#closeSettings").onclick=()=>$("#settings").classList.add("hidden");
@@ -40,7 +40,7 @@ function init(){
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
  if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
-function leagueFlag(id){const map={"eng":"🏴","esp":"🇪🇸","ger":"🇩🇪","ita":"🇮🇹","fra":"🇫🇷","ned":"🇳🇱","por":"🇵🇹","bel":"🇧🇪","tur":"🇹🇷","sco":"🏴","uefa":"🇪🇺","arg":"🇦🇷","mex":"🇲🇽","usa":"🇺🇸","jpn":"🇯🇵","bra":"🇧🇷","mlb":"🇺🇸","nba":"🇺🇸","wnba":"🇺🇸","euroleague":"🇪🇺"};return map[String(id).split(".")[0]]||"🌍"}
+function leagueFlag(id){const map={"eng":"\u{1F3F4}\u{E0067}\u{E006E}\u{E0067}\u{E006C}\u{E007F}","esp":"🇪🇸","ger":"🇩🇪","ita":"🇮🇹","fra":"🇫🇷","ned":"🇳🇱","por":"🇵🇹","bel":"🇧🇪","tur":"🇹🇷","sco":"\u{1F3F4}\u{E0067}\u{E0073}\u{E0063}\u{E0074}\u{E007F}","uefa":"🇪🇺","arg":"🇦🇷","mex":"🇲🇽","usa":"🇺🇸","jpn":"🇯🇵","bra":"🇧🇷","mlb":"🇺🇸","nba":"🇺🇸","wnba":"🇺🇸","euroleague":"🇪🇺"};return map[String(id).split(".")[0]]||"🌍"}
 function fillLeagues(){$("#league").innerHTML=leagues[sport].map(([v,n])=>'<option value="'+v+'">'+leagueFlag(v)+' '+n+'</option>').join("")}
 function selectSport(next){sport=next;liveOnly=false;$("#liveOnlyBtn").classList.remove("active");$("#liveOnlyBtn").textContent="● EN VIVO";document.querySelectorAll("[data-sport]").forEach(b=>b.classList.toggle("active",b.dataset.sport===sport));fillLeagues();load()}
 function apiBase(){return "https://site.api.espn.com/apis/site/v2/sports/"+sportPath()}
@@ -224,7 +224,8 @@ function renderRoster(groups,names){
   const rank=a=>{const p=pos(a);if(kind==="soccer"){if(/GK|GOAL/.test(p))return 0;if(/DF|BACK|CB|LB|RB|WB/.test(p))return 1;if(/MF|MID|DM|CM|AM/.test(p))return 2;return 3}if(kind==="baseball"){const order=["P","C","1B","2B","3B","SS","LF","CF","RF","DH"];return Math.max(0,order.indexOf(p))}return /G|GUARD/.test(p)?0:/F|FORWARD/.test(p)?1:2};
   const ordered=starters.slice().sort((a,b)=>rank(a)-rank(b));
   const player=a=>'<div class="lineup-player"><b>'+esc(a.jersey||a.athlete?.jersey||a.battingOrder||"•")+'</b><span>'+esc(a.athlete?.displayName||a.displayName||a.fullName||a.name||"Jugador")+'</span><small>'+esc(pos(a)||"")+'</small></div>';
-  return '<section class="data-group lineup-group"><h4>'+esc(team)+'</h4><div class="lineup-field '+kind+'">'+(ordered.length?ordered.map(player).join(""):athletes.length?athletes.map(player).join(""):'<p class="lineup-empty">El proveedor aún no publicó la alineación.</p>')+'</div><h5 class="bench-title">Suplentes</h5><div class="lineup-bench">'+(bench.length?bench.map(player).join(""):'<p class="lineup-empty bench-empty">Suplentes no publicados</p>')+'</div></section>'
+  const rows=kind==="soccer"?[0,1,2,3].map(n=>ordered.filter(a=>rank(a)===n)).filter(row=>row.length).map(row=>'<div class="lineup-row">'+row.map(player).join("")+'</div>').join(""):ordered.map(player).join("");
+  return '<section class="data-group lineup-group"><h4>'+esc(team)+'</h4><div class="lineup-field '+kind+'">'+(ordered.length?rows:athletes.length?athletes.map(player).join(""):'<p class="lineup-empty">El proveedor aún no publicó la alineación.</p>')+'</div><h5 class="bench-title">Suplentes</h5><div class="lineup-bench">'+(bench.length?bench.map(player).join(""):'<p class="lineup-empty bench-empty">Suplentes no publicados</p>')+'</div></section>'
  }).join("")
 }
 function renderItems(items,mapper,empty){
