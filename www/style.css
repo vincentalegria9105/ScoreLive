@@ -202,7 +202,7 @@ body.light .detail-tabs button.active{color:#10170a!important;background:var(--a
 .lineup-pitch{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:580px;padding:10px 7px;border:2px solid #d9f0d8;border-radius:14px;background-color:#17623b;background-image:repeating-linear-gradient(0deg,transparent 0 12%,#ffffff0a 12.2% 24%),linear-gradient(90deg,transparent 49.5%,#ffffff55 50%,transparent 50.5%)}
 .pitch-half{display:flex;flex-direction:column;justify-content:space-around;gap:10px;min-height:0;flex:1;z-index:1}
 .pitch-half h4{color:#fff;text-align:center;font-size:11px;margin:0;text-shadow:0 1px 3px #000}
-.pitch-half.home{transform:rotate(180deg)}
+.pitch-half.home{transform:none}
 .pitch-half.away{transform:none}
 .lineup-row{display:flex;justify-content:space-around;align-items:center;gap:4px;min-width:0}
 .lineup-row .lineup-player{flex:1 1 0;max-width:25%;min-width:0}
