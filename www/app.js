@@ -41,8 +41,11 @@ async function loadSportScore(){
  const r=await fetch("https://sportscore.com/api/widget/matches/?sport="+sportName+"&limit=50&src=scorelive");
  if(!r.ok)throw Error("SportScore no disponible");
  const data=await r.json(),items=data.matches||data.events||data.fixtures||[];
+ const aliases={"eng.1":"premier league","eng.2":"championship","eng.3":"league one","eng.4":"league two","esp.1":"la liga","esp.2":"segunda division","ger.1":"bundesliga","ger.2":"2 bundesliga","ger.3":"3 liga","ita.1":"serie a","ita.2":"serie b","ita.3":"serie c","fra.1":"ligue 1","fra.2":"ligue 2","fra.3":"national","ned.1":"eredivisie","ned.2":"eerste divisie","por.1":"primeira liga","por.2":"liga portugal 2","arg.2":"primera nacional","mex.2":"liga de expansion","usa.usl.1":"usl championship","jpn.2":"j2 league","uefa.champions":"champions league","uefa.europa":"europa league","uefa.europa.conf":"conference league","nba":"nba","wnba":"wnba","euroleague":"euroleague"};
+ const wanted=(aliases[$("#league").value]||$("#league").selectedOptions[0]?.textContent||"").toLowerCase().replace(/[^a-z0-9]+/g," ");
+ const filtered=items.filter(m=>{const c=m.competition?.name||m.league?.name||m.competition_name||m.tournament?.name||"";const n=String(c).toLowerCase().replace(/[^a-z0-9]+/g," ");return wanted&&n.includes(wanted)});
  const getName=t=>typeof t==="string"?t:(t?.name||t?.display_name||t?.displayName||t?.short_name||"Equipo");
- return items.map((m,i)=>{
+ return filtered.map((m,i)=>{
   const h=m.home_team||m.homeTeam||m.home||m.teams?.home||{},a=m.away_team||m.awayTeam||m.away||m.teams?.away||{};
   const hs=m.home_score??m.homeScore??m.scores?.home??h.score??"–",as=m.away_score??m.awayScore??m.scores?.away??a.score??"–";
   const home={homeAway:"home",score:hs,team:{displayName:getName(h),abbreviation:h.abbreviation||h.short_name||"LOC",logo:h.logo||h.badge||h.crest||""}};
