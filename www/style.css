@@ -49,3 +49,22 @@ body.light .network-status.online{background:#e2f8e9;color:#176b35}body.light .n
 
 /* Calendario horizontal de los próximos siete días */
 .date-picker{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0 0 14px;overflow-x:auto}.day-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:10px 3px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:10px;text-transform:capitalize}.day-chip b{font-size:9px;letter-spacing:.3px}.day-chip span{font-size:11px;color:var(--text)}.day-chip.active{background:var(--accent);border-color:var(--accent);color:#10170a;font-weight:900}.day-chip.active span{color:#10170a}@media(max-width:420px){.date-picker{gap:4px}.day-chip{padding:9px 1px;font-size:9px}.day-chip b{font-size:8px}.day-chip span{font-size:10px}}
+
+/* Pronóstico IA: gráfico circular y explicación */
+.ai-prediction{display:grid;gap:18px;padding:10px 0}
+.prediction-chart-wrap{display:flex;justify-content:center;padding:8px 0}
+.prediction-donut{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;position:relative;box-shadow:0 8px 30px #0003}
+.donut-hole{width:116px;height:116px;border-radius:50%;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.donut-hole b{font-size:27px;letter-spacing:1px;color:var(--accent)}
+.donut-hole span{font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:800}
+.prediction-legend{display:grid;gap:10px}
+.prediction-legend>div{display:grid;grid-template-columns:12px 1fr auto;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);padding:12px;border-radius:12px}
+.prediction-legend i{width:11px;height:11px;border-radius:50%}
+.prediction-legend span{font-size:13px;font-weight:700}
+.prediction-legend b{font-size:16px;font-variant-numeric:tabular-nums}
+.ai-explanation{padding:15px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.ai-explanation>b{color:var(--accent);font-size:13px}
+.ai-explanation p{margin:8px 0;line-height:1.55}
+.ai-explanation small{display:block;color:var(--muted);line-height:1.45}
+.ai-prediction-empty{padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.ai-prediction-empty h3{margin-top:0}
