@@ -195,8 +195,8 @@ function showTab(tab){
   const groups=currentSummary.probableLineups||currentSummary.probable_lineups||currentSummary.rosters||currentSummary.lineups||currentSummary.boxscore?.players||[];
   box.innerHTML='<h3>Alineaciones y jugadores</h3>'+renderRoster(groups,names);
  }else if(tab==="timeline"){
-  const plays=currentSummary.plays?.items||currentSummary.plays||currentSummary.commentary?.items||currentSummary.keyEvents||[];
-  box.innerHTML='<h3>Minuto a minuto</h3>'+renderStats(currentSummary,names)+renderItems(plays,x=>[spanishStatus(x.clock?.displayValue||x.clock?.value||x.period?.displayValue||""),translateEvent(x.type?.text||""),translateEvent(x.text||x.shortText||""),x.team?.displayName].filter(Boolean).join(" · "),"Todavía no hay incidencias publicadas para este encuentro.");
+  const plays=extractMatchEvents(currentSummary);
+  box.innerHTML='<h3>Narración minuto a minuto</h3><p class="muted">Relato escrito de las acciones publicadas por el proveedor.</p>'+renderItems(plays,x=>[x.clock?.displayValue||x.time?.displayValue||x.period?.displayValue||"",eventDescription(x)].filter(Boolean).join(" · "),"La fuente todavía no ofrece narración escrita para este partido. Las estadísticas están en su pestaña independiente.");
  }else if(tab==="h2h"){
   const h=currentSummary.headToHead||currentSummary.head_to_head||currentSummary.previousMeetings||currentSummary.previous_meetings||currentSummary.history||currentSummary.teamHistory||[];
   box.innerHTML='<h3>Enfrentamientos directos</h3>'+renderItems(h,x=>[x.date,x.name,x.shortName,x.summary,x.competitions?.[0]?.competitors?.map(y=>y.team?.displayName+" "+(y.score??"")).join(" - ")].filter(Boolean).join(" · "),"El proveedor no ha publicado el historial directo de estos equipos para este partido.");
@@ -236,21 +236,22 @@ function renderStats(summary,names){
  return '<div class="stats-table"><div class="stats-head"><b>'+esc(sides[0].name)+'</b><b>ESTADÍSTICA</b><b>'+esc(sides[1]?.name||"") +'</b></div>'+keys.map(k=>'<div class="stats-row"><span>'+esc(maps[0].get(k)??"—")+'</span><b>'+esc(statLabel(k))+'</b><span>'+esc(maps[1]?.get(k)??"—")+'</span></div>').join("")+'</div>';
 }
 function renderRoster(groups,names){
- if(!Array.isArray(groups)||!groups.length)return '<p>ESPN todavía no ha publicado las alineaciones probables u oficiales para este partido. Suelen confirmarse cerca del inicio; no mostraremos jugadores inventados.</p>';
- return groups.map((g,i)=>{
-  const team=g.team?.displayName||g.team?.name||names[i]||"Equipo";
-  let athletes=g.roster||g.athletes||g.players||g.statistics?.[0]?.athletes||[];
-  if(!Array.isArray(athletes))athletes=[];
-  const kind=sport==="baseball"?"baseball":sport==="basketball"?"basketball":"soccer";
-  const isStarter=a=>a.starter===true||a.isStarter===true||a.lineupSlot!=null||a.athlete?.starter===true;
-  const starters=athletes.filter(isStarter),bench=athletes.filter(a=>!isStarter(a));
-  const pos=a=>String(a.position?.abbreviation||a.position?.name||a.athlete?.position?.abbreviation||"").toUpperCase();
-  const rank=a=>{const p=pos(a);if(kind==="soccer"){if(/GK|GOAL/.test(p))return 0;if(/DF|BACK|CB|LB|RB|WB/.test(p))return 1;if(/MF|MID|DM|CM|AM/.test(p))return 2;return 3}if(kind==="baseball"){const order=["P","C","1B","2B","3B","SS","LF","CF","RF","DH"];return Math.max(0,order.indexOf(p))}return /G|GUARD/.test(p)?0:/F|FORWARD/.test(p)?1:2};
-  const ordered=starters.slice().sort((a,b)=>rank(a)-rank(b));
-  const player=a=>'<div class="lineup-player"><b>'+esc(a.jersey||a.athlete?.jersey||a.battingOrder||"•")+'</b><span>'+esc(a.athlete?.displayName||a.displayName||a.fullName||a.name||"Jugador")+'</span><small>'+esc(pos(a)||"")+'</small></div>';
-  const rows=kind==="soccer"?[0,1,2,3].map(n=>ordered.filter(a=>rank(a)===n)).filter(row=>row.length).map(row=>'<div class="lineup-row">'+row.map(player).join("")+'</div>').join(""):ordered.map(player).join("");
-  return '<section class="data-group lineup-group"><h4>'+esc(team)+'</h4><div class="lineup-field '+kind+'">'+(ordered.length?rows:athletes.length?athletes.map(player).join(""):'<p class="lineup-empty">El proveedor aún no publicó la alineación.</p>')+'</div><h5 class="bench-title">Suplentes</h5><div class="lineup-bench">'+(bench.length?bench.map(player).join(""):'<p class="lineup-empty bench-empty">Suplentes no publicados</p>')+'</div></section>'
- }).join("")
+ const competitors=currentGame?.competitions?.[0]?.competitors||[],home=competitors.find(x=>x.homeAway==="home")||competitors[0]||{},away=competitors.find(x=>x.homeAway==="away")||competitors[1]||{};
+ if(!Array.isArray(groups)||!groups.length)return '<p>ESPN todavía no ha publicado las alineaciones oficiales o probables.</p>';
+ const renderSide=(side,i)=>{
+  const team=side.team?.displayName||side.team?.name||names[i]||"Equipo";
+  const group=groups.find(g=>String(g.team?.displayName||g.team?.name||"")===team)||groups[i]||{};
+  const coach=group.coach?.displayName||group.coach?.fullName||group.coach?.name||group.coaches?.[0]?.athlete?.displayName||"No publicado";
+  let players=group.roster||group.athletes||group.players||group.statistics?.[0]?.athletes||[];if(!Array.isArray(players))players=[];
+  const position=p=>String(p.position?.abbreviation||p.position?.name||p.athlete?.position?.abbreviation||"").toUpperCase();
+  const starter=p=>p.starter===true||p.isStarter===true||p.lineupSlot!=null||p.athlete?.starter===true;
+  const first=players.filter(starter),bench=players.filter(p=>!starter(p));
+  const rank=p=>{const v=position(p);if(/GK|GOAL/.test(v))return 0;if(/DF|BACK|CB|LB|RB|WB/.test(v))return 1;if(/MF|MID|DM|CM|AM/.test(v))return 2;return 3};
+  const player=p=>'<div class="lineup-player"><b>'+esc(p.jersey||p.athlete?.jersey||"•")+'</b><span>'+esc(p.athlete?.displayName||p.displayName||p.fullName||p.name||"Jugador")+'</span><small>'+esc(position(p))+'</small></div>';
+  const rows=[0,1,2,3].map(n=>first.filter(p=>rank(p)===n)).filter(row=>row.length).map(row=>'<div class="lineup-row">'+row.map(player).join("")+'</div>').join("");
+  return '<section class="lineup-side"><h4>'+esc(team)+'</h4><p class="coach-line">ENTRENADOR · <b>'+esc(coach)+'</b></p><div class="lineup-field soccer '+(i===0?'home-half':'away-half')+'">'+(rows||'<p class="lineup-empty">Alineación no publicada</p>')+'</div><h5 class="bench-title">SUPLENTES</h5><div class="lineup-bench">'+(bench.length?bench.map(player).join(""):'<p class="bench-empty">No publicados</p>')+'</div></section>';
+ };
+ return '<div class="lineup-versus">'+renderSide(home,0)+renderSide(away,1)+'</div>';
 }
 function renderItems(items,mapper,empty){
  if(!Array.isArray(items)||!items.length)return '<p>'+esc(empty)+'</p>';
