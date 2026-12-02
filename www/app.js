@@ -26,7 +26,7 @@ function init(){
  if(localStorage.getItem("sl-theme")==="light")document.body.classList.add("light");
  $("#dateLine").textContent="PARTIDOS DEL DÍA SELECCIONADO";renderDateStrip();
  $("#liveOnlyBtn").onclick=()=>{liveOnly=!liveOnly;$("#liveOnlyBtn").classList.toggle("active",liveOnly);$("#liveOnlyBtn").textContent=liveOnly?"● TODOS LOS DEPORTES EN VIVO · TOCAR PARA QUITAR":"● EN VIVO";load()};
- $("#league").onchange=load;$("#refresh").onclick=load;document.querySelectorAll("[data-sport]").forEach(b=>b.onclick=()=>{selectSport(b.dataset.sport);if(b.dataset.league){$("#league").value=b.dataset.league;load()}});
+ $("#league").onchange=()=>{document.querySelectorAll("[data-sport]").forEach(b=>b.classList.toggle("active",b.dataset.sport===sport&&b.dataset.league===$("#league").value));load()};$("#refresh").onclick=load;document.querySelectorAll("[data-sport]").forEach(b=>b.onclick=()=>{sport=b.dataset.sport;liveOnly=false;$("#liveOnlyBtn").classList.remove("active");$("#liveOnlyBtn").textContent="● EN VIVO";fillLeagues();$("#league").value=b.dataset.league||leagues[sport][0][0];document.querySelectorAll("[data-sport]").forEach(x=>x.classList.toggle("active",x===b));load()});
  $("#themeBtn").onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("sl-theme",document.body.classList.contains("light")?"light":"dark")};
  $("#settingsBtn").onclick=()=>$("#settings").classList.remove("hidden");
  $("#closeSettings").onclick=()=>$("#settings").classList.add("hidden");
@@ -138,7 +138,7 @@ async function loadSummary(force=false){
    const raw=await r.json(),box=raw.liveData?.boxscore||{},gameData=raw.gameData||{};
    const sides=["home","away"].map(side=>{
     const t=box.teams?.[side]||{},stats=Object.entries(t.teamStats||{}).flatMap(([group,values])=>Object.entries(values||{}).map(([key,value])=>({name:group+" · "+key,displayValue:String(value)})));
-    const roster=Object.values(t.players||{}).map(p=>({displayName:p.person?.fullName||"Jugador",position:{abbreviation:p.position?.abbreviation||""},jersey:p.jerseyNumber||""}));
+    const battingOrder=(t.battingOrder||[]).map(String);const roster=Object.values(t.players||{}).map(p=>({displayName:p.person?.fullName||"Jugador",position:{abbreviation:p.position?.abbreviation||""},jersey:p.jerseyNumber||"",starter:battingOrder.includes(String(p.person?.id)),battingOrder:battingOrder.indexOf(String(p.person?.id))}));
     return {team:{displayName:t.team?.name||side},statistics:stats,roster};
    });
    const plays=(raw.liveData?.plays?.allPlays||[]).map(p=>({clock:{displayValue:p.about?.inning?((p.about.isTopInning?"Alta":"Baja")+" · Entrada "+p.about.inning):""},text:p.result?.description||p.result?.event||"",shortText:[p.matchup?.batter?.fullName&&("Bateador: "+p.matchup.batter.fullName),p.matchup?.pitcher?.fullName&&("Lanzador: "+p.matchup.pitcher.fullName),p.result?.eventType&&("Acción: "+p.result.eventType),p.result?.type&&("Resultado: "+p.result.type),p.result?.rbi>0&&("Carreras impulsadas: "+p.result.rbi),p.about?.outs!=null&&("Outs: "+p.about.outs)].filter(Boolean).join(" · "),team:{displayName:p.matchup?.batter?.fullName||""}}));
