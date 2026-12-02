@@ -61,7 +61,6 @@ function init(){
  $("#league").onchange=()=>{renderHomeTeams();document.querySelectorAll("[data-sport]").forEach(b=>b.classList.toggle("active",b.dataset.sport===sport&&b.dataset.league===$("#league").value));load()};$("#refresh").onclick=load;document.querySelectorAll("[data-sport]").forEach(b=>b.onclick=()=>{sport=b.dataset.sport;liveOnly=false;$("#liveOnlyBtn").classList.remove("active");$("#liveOnlyBtn").textContent="● EN VIVO";fillLeagues();$("#league").value=b.dataset.league||leagues[sport][0][0];document.querySelectorAll("[data-sport]").forEach(x=>x.classList.toggle("active",x===b));load()});
  $("#themeBtn").onclick=()=>applyTheme(document.body.classList.contains("light")?"dark":"light");
  $("#settingsBtn").onclick=()=>showPage("settingsPage");
- $("#closeSettings").onclick=()=>showPage("home");
  $("#themeSelect").value=localStorage.getItem("sl-theme")||"dark";
  $("#themeSelect").onchange=e=>applyTheme(e.target.value);
  $("#languageSelect").value=localStorage.getItem("sl-language")||"es";
