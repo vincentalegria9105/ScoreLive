@@ -18,7 +18,7 @@
 .game{cursor:pointer;transition:border-color .18s,transform .18s}.game:active{transform:scale(.995)}.open-match{color:var(--accent);font-weight:800;font-size:10px;letter-spacing:.5px;align-self:center}
 
 /* Pantalla completa de partido dentro de ScoreLive */
-.match-screen{position:fixed;inset:0;z-index:10;background:var(--bg);overflow-y:auto;padding:0;display:block}
+.match-screen{position:fixed;inset:0;z-index:10;background:var(--bg);overflow-y:auto;padding:0;display:block}.match-screen.hidden{display:none}
 .match-sheet{width:100%;min-height:100%;max-width:850px;margin:0 auto;padding:0 18px 44px;background:var(--bg)}
 .match-nav{height:62px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);margin:0 -18px 22px;padding:0 18px;position:sticky;top:0;background:var(--bg);z-index:2}
 .back-match{border:0;background:transparent;color:var(--accent);font-weight:800;padding:10px 0}
