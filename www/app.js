@@ -4,7 +4,7 @@ const leagues={
  baseball:[["mlb","Major League Baseball"]],
  basketball:[["nba","NBA"],["wnba","WNBA"],["euroleague","EuroLeague"]]
 };
-let sport="soccer",games=[],currentGame=null,currentSummary=null,summaryCache={},loadSequence=0,selectedDate=new Date();
+let sport="soccer",games=[],currentGame=null,currentSummary=null,summaryCache={},loadSequence=0,selectedDate=new Date(),activeDetailTab="overview";
 function dateKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("");}
 function dateISO(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
 function renderDateStrip(){const el=$("#datePicker");if(!el)return;const today=new Date();el.innerHTML=Array.from({length:7},(_,i)=>{const d=new Date(today);d.setDate(today.getDate()+i);const key=dateISO(d),active=key===dateISO(selectedDate);return '<button class="day-chip '+(active?"active":"") +'" data-date="'+key+'"><b>'+(i===0?"HOY":d.toLocaleDateString("es",{weekday:"short"}).toUpperCase())+'</b><span>'+d.toLocaleDateString("es",{day:"2-digit",month:"short"})+'</span></button>'}).join("");el.querySelectorAll("[data-date]").forEach(b=>b.onclick=()=>{selectedDate=new Date(b.dataset.date+"T12:00:00");renderDateStrip();load()});}
@@ -34,7 +34,7 @@ function init(){
  $("#swatches").innerHTML=colors.map(c=>'<button class="swatch" style="background:'+c+'" data-c="'+c+'" aria-label="Color"></button>').join("");
  document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>setColor(b.dataset.c));
  $("#detail").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)});
- fillLeagues();renderDateStrip();load();\n // Actualiza los marcadores automáticamente mientras la app está visible.\n setInterval(()=>{if(!document.hidden)load()},20000);\n document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});\n if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+ fillLeagues();renderDateStrip();load();\n // Actualiza los marcadores automáticamente mientras la app está visible.\n setInterval(()=>{if(!document.hidden){load();refreshOpenMatch()}},20000);\n document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});\n if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 function fillLeagues(){$("#league").innerHTML=leagues[sport].map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join("")}
 function apiBase(){return "https://site.api.espn.com/apis/site/v2/sports/"+sportPath()}
@@ -100,13 +100,13 @@ window.details=async i=>{
  const c=currentGame.competitions?.[0],cs=c?.competitors||[];
  const home=cs.find(x=>x.homeAway==="home")||cs[0]||{},away=cs.find(x=>x.homeAway==="away")||cs[1]||{};
  const teamBlock=(x,label)=>'<div class="match-team"><div class="match-logo">'+crest(x.team)+'</div><b>'+esc(x.team?.displayName||x.team?.name||label)+'</b></div>';
- $("#detail").innerHTML='<div class="match-competition">'+esc(currentGame.season?.name||$("#league").selectedOptions[0]?.textContent||"PARTIDO")+'</div><section class="match-scoreboard">'+teamBlock(home,"Local")+'<div class="match-center"><div class="match-score">'+esc(home.score??"–")+' <span>:</span> '+esc(away.score??"–")+'</div><div class="match-status">'+esc(currentGame.status?.type?.shortDetail||currentGame.status?.type?.detail||"Programado")+'</div></div>'+teamBlock(away,"Visitante")+'</section><div class="detail-tabs">'+[["overview","Resumen"],["lineups","Alineaciones"],["timeline","Minuto a minuto"],["venue","Estadio"],["h2h","Enfrentamientos"],["prediction","Pronóstico IA"]].map((x,i)=>'<button class="'+(i===0?"active":"")+'" data-tab="'+x[0]+'">'+x[1]+'</button>').join("")+'</div><div id="tabContent" class="placeholder">Cargando información del encuentro…</div>';
+ $("#detail").innerHTML='<div class="match-competition">'+esc(currentGame.season?.name||$("#league").selectedOptions[0]?.textContent||"PARTIDO")+'</div><section class="match-scoreboard">'+teamBlock(home,"Local")+'<div class="match-center"><div class="match-score">'+esc(home.score??"–")+' <span>:</span> '+esc(away.score??"–")+'</div><div class="match-status">'+esc(currentGame.status?.type?.shortDetail||currentGame.status?.type?.detail||"Programado")+'</div></div>'+teamBlock(away,"Visitante")+'</section><div class="detail-tabs">'+[["overview","Resumen"],["stats","Estadísticas del partido"],["lineups","Alineaciones"],["timeline","Minuto a minuto"],["venue","Estadio"],["h2h","Enfrentamientos"],["prediction","Pronóstico IA"]].map((x,i)=>'<button class="'+(i===0?"active":"")+'" data-tab="'+x[0]+'">'+x[1]+'</button>').join("")+'</div><div id="tabContent" class="placeholder">Cargando información del encuentro…</div>';
  $("#modal").classList.remove("hidden");document.body.style.overflow="hidden";await loadSummary();showTab("overview")
 };
-async function loadSummary(){
+async function loadSummary(force=false){
  const id=currentGame?.id;if(!id)return;
  const cacheKey=[sport,$("#league").value,id].join(":");
- if(summaryCache[cacheKey]){currentSummary=summaryCache[cacheKey];return}
+ if(!force&&summaryCache[cacheKey]){currentSummary=summaryCache[cacheKey];return}
  try{
   if(currentGame?._source==="sportscore"){
    const sportName=sport==="soccer"?"football":"basketball";
@@ -123,12 +123,16 @@ async function loadSummary(){
  }catch(e){currentSummary={};}
 }
 function showTab(tab){
+ activeDetailTab=tab;
  document.querySelectorAll(".detail-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
  const box=$("#tabContent");if(!box)return;
  if(!currentSummary){box.innerHTML="Consultando proveedor de estadísticas…";loadSummary().then(()=>showTab(tab));return}
  const c=currentGame?.competitions?.[0],cs=c?.competitors||[],names=teamNames();
  if(tab==="overview"){
   box.innerHTML='<h3>Resumen del partido</h3><p>'+cs.map(x=>esc(x.team?.displayName||"Equipo")+" <b>"+esc(x.score??"–")+"</b>").join(" &nbsp; · &nbsp; ") +'</p><p>Estado: '+esc(currentGame.status?.type?.detail||"Por confirmar")+'</p><p>Competición: '+esc(currentGame.season?.name||$("#league").selectedOptions[0]?.textContent||"")+'</p><h3 class="stats-heading">Estadísticas del partido</h3>'+renderStats(currentSummary,names);
+ }else if(tab==="stats"){
+  const live=!!(currentGame?.status?.type?.state==="in"||currentGame?.status?.type?.description?.toLowerCase().includes("live"));
+  box.innerHTML='<div class="stats-live-head"><h3>Estadísticas del partido</h3><span>'+(live?'<i class="live-dot"></i> EN VIVO · Se actualiza automáticamente':'Datos del encuentro')+'</span></div>'+renderStats(currentSummary,names)+'<p class="stats-updated">' +(navigator.onLine?'Fuente conectada · última consulta: '+new Date().toLocaleTimeString():'Sin conexión · se muestran los últimos datos disponibles')+'</p>';
  }else if(tab==="venue"){
   const v=c?.venue||currentSummary.gameInfo?.venue||{};
   box.innerHTML='<h3>Estadio y sede</h3><p><b>' +esc(v.fullName||v.name||"Estadio no publicado")+'</b></p><p>'+esc([v.address?.city,v.address?.country].filter(Boolean).join(", ")||"Ubicación no disponible")+'</p><p>Asistencia: '+esc(currentSummary.gameInfo?.attendance??"No publicada")+'</p><p>Superficie: '+esc(v.grass||v.surface||"No especificada")+'</p>';
@@ -145,6 +149,16 @@ function showTab(tab){
   const p=currentSummary.predictor||currentSummary.winprobability||currentSummary.odds||currentSummary.pickcenter||[];
   box.innerHTML='<h3>Pronóstico del partido</h3>'+renderPrediction(p,names);
  }
+}
+async function refreshOpenMatch(){
+ if(!currentGame||$("#modal").classList.contains("hidden"))return;
+ const state=currentGame?.status?.type?.state||"";
+ if(!navigator.onLine){if(activeDetailTab==="stats"){const box=$("#tabContent");if(box){const note=box.querySelector(".stats-updated");if(note)note.textContent="Sin conexión · esperando internet para actualizar";}}return}
+ if(state!=="in"&&state!=="post")return;
+ const gameId=currentGame.id;
+ await loadSummary(true);
+ if(currentGame?.id!==gameId)return;
+ if(activeDetailTab==="stats")showTab("stats");
 }
 function renderStats(summary,names){
  const teams=summary?.boxscore?.teams||summary?.teams?.statistics||summary?.statistics?.teams||[];
