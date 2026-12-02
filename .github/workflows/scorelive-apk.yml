@@ -23,6 +23,8 @@ jobs:
           java-version: '17'
       - name: Install dependencies
         run: npm install
+      - name: Check JavaScript syntax
+        run: node --check www/app.js
       - name: Add Android platform
         run: npx cap add android
       - name: Generate launcher icon assets
@@ -32,6 +34,8 @@ jobs:
           npx capacitor-assets generate --android
       - name: Sync Capacitor
         run: npx cap sync android
+      - name: Verify launcher icons
+        run: find android/app/src/main/res -path '*mipmap*' -name 'ic_launcher.png' -size +0c | grep -q .
       - name: Install Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
