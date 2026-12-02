@@ -77,3 +77,57 @@ body.light .network-status.online{background:#e2f8e9;color:#176b35}body.light .n
 .live-pill{cursor:pointer;font:inherit;background:var(--panel);color:var(--accent)}.live-pill.active{background:var(--accent);color:#10170a}.match-screen{overflow:hidden}.match-sheet{height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.possession-box,.match-timeline{margin:16px 0;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px}.possession-title,.possession-names{display:flex;justify-content:space-between;gap:12px}.possession-title{font-size:13px}.possession-title span{color:var(--accent);font-weight:900}.possession-names{font-size:11px;color:var(--muted);margin:12px 0 7px}.possession-track{height:10px;border-radius:20px;background:#c84b52;overflow:hidden}.possession-track i{display:block;height:100%;background:var(--accent);border-radius:20px 0 0 20px}.possession-history{display:grid;gap:6px;margin-top:14px;font-size:11px}.possession-history b,.match-timeline b{color:var(--accent)}.possession-history span,.match-timeline small,.match-timeline span{color:var(--muted);font-size:11px}.match-timeline{display:grid;gap:7px}
 
 .score-time{grid-column:2;grid-row:3;text-align:right;font-size:10px;line-height:1.2;color:var(--accent);font-weight:800;margin-top:-4px;max-width:115px}
+
+
+/* Ajustes de pantalla móvil y desplazamiento */
+html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
+body{min-height:100dvh}
+header{width:100%;height:60px;padding:0 12px;gap:8px}
+.brand{min-width:0;gap:7px}.brand b{font-size:18px}.brand small{font-size:8px;letter-spacing:1.2px}
+.actions{flex:0 0 auto;gap:5px}.actions button{padding:8px 10px}
+main{width:100%;max-width:760px;margin:0 auto;padding:14px 11px 28px}
+.hero{gap:8px;align-items:flex-start;padding:8px 0 16px;flex-wrap:wrap}
+.hero>div{min-width:0;flex:1 1 190px}.hero h1{font-size:clamp(25px,7vw,34px);line-height:1.08}
+.hero .muted{font-size:12px;line-height:1.35}
+.live-pill{flex:0 0 auto;padding:8px 11px;font-size:11px;max-width:100%}
+.toolbar{min-width:0;gap:8px;padding:10px;align-items:center}
+.toolbar>div{min-width:0;flex:1}.toolbar select{width:100%;min-width:0;font-size:12px;padding:10px 7px}
+.toolbar #refresh{flex:0 0 auto;padding:10px;font-size:12px}
+.date-picker{grid-template-columns:repeat(7,minmax(0,1fr));width:100%;min-width:0}
+.games{width:100%;min-width:0;gap:9px}
+.game{min-width:0;width:100%;padding:12px;border-radius:15px;border:1px solid #42546a;box-shadow:inset 0 1px 0 #ffffff1c,0 3px 0 #0008,0 6px 12px #0005;position:relative}
+.game:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px #ffffff0b}
+.game-top{gap:8px;min-width:0;align-items:flex-start}.game-top>span:first-child{min-width:0;overflow-wrap:anywhere}
+.status{flex:0 0 auto;text-align:right}
+.game-foot{gap:8px;min-width:0}.game-foot>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.teams{grid-template-columns:minmax(0,1fr) auto;gap:5px}
+.team{min-width:0;gap:7px;font-size:12px}.team span:last-child{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.score{font-size:20px;line-height:1.35}
+.score-time{font-size:9px;max-width:100px}
+.match-screen{position:fixed;inset:0;z-index:10;background:var(--bg);overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;display:block}
+.match-sheet{width:100%;height:auto;min-height:100%;max-width:850px;margin:0 auto;padding:0 12px 50px;overflow:visible;overscroll-behavior:contain}
+.match-nav{height:58px;margin:0 -12px 12px;padding:0 12px;position:sticky;top:0;z-index:20}
+.back-match{display:inline-flex;align-items:center;min-height:44px;font-size:14px;position:relative;z-index:21}
+.match-scoreboard{width:100%;gap:6px;padding:10px 0 18px}
+.match-logo{width:clamp(48px,16vw,72px);height:clamp(48px,16vw,72px);padding:7px;border-radius:16px}
+.match-team>b{font-size:clamp(10px,3vw,13px);max-width:110px}
+.match-center{min-width:0}.match-score{font-size:clamp(22px,7vw,36px)}
+.match-status{font-size:10px;overflow-wrap:anywhere}
+.match-sheet .detail-tabs{top:58px;z-index:10;max-width:100%;overflow-x:auto;white-space:nowrap;margin:4px 0 10px;padding:9px 0}
+.match-sheet .detail-tabs button{font-size:11px;padding:9px 10px}
+#tabContent{width:100%;min-width:0;overflow-wrap:anywhere}
+.stats-table{max-width:100%;overflow-x:auto}.stats-head,.stats-row{min-width:260px}
+.venue-photo{display:block;width:100%;max-height:230px;object-fit:cover;border-radius:14px;margin:10px 0 14px}
+.venue-photo-placeholder{height:170px;width:100%;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#10283a,#172b43 55%,#07111c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:46px;color:#b7f34a}
+.venue-photo-placeholder span{font-size:11px;color:#c3cedb;letter-spacing:.3px}
+.lineup-group{border:0;padding:8px 0 16px}
+.lineup-field{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:16px 9px;min-height:190px;border:2px solid #dce7d5;border-radius:12px;overflow:hidden;background-color:#246b43;background-image:linear-gradient(90deg,transparent 49.5%,#ffffff48 50%,transparent 50.5%),linear-gradient(#ffffff26 1px,transparent 1px);background-size:100% 100%,100% 25%}
+.lineup-field:before{content:"";position:absolute;left:50%;top:50%;width:58px;height:58px;transform:translate(-50%,-50%);border:1px solid #ffffff65;border-radius:50%;pointer-events:none}
+.lineup-field.baseball{grid-template-columns:repeat(3,minmax(0,1fr));background-color:#286342;background-image:radial-gradient(circle at 50% 52%,transparent 0 38px,#ffffff70 39px 40px,transparent 41px),linear-gradient(135deg,transparent 49.5%,#ffffff70 50%,transparent 50.5%),linear-gradient(45deg,transparent 49.5%,#ffffff70 50%,transparent 50.5%)}
+.lineup-field.baseball:before{width:42px;height:42px;border-radius:0 0 8px 0;transform:translate(-50%,-50%) rotate(45deg)}
+.lineup-field.basketball{grid-template-columns:repeat(3,minmax(0,1fr));background-color:#b66c37;background-image:linear-gradient(90deg,transparent 49.5%,#fff8 50%,transparent 50.5%),linear-gradient(#ffffff36 1px,transparent 1px);background-size:100% 100%,100% 50%}
+.lineup-field.basketball:before{width:54px;height:54px}
+.lineup-player{z-index:1;min-width:0;min-height:48px;padding:5px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px solid #ffffff80;border-radius:8px;background:#071a24d9;color:white;box-shadow:0 2px 5px #0005}
+.lineup-player b{font-size:10px;color:#b7f34a}.lineup-player span{font-size:9px;line-height:1.15;overflow-wrap:anywhere}.lineup-player small{font-size:8px;color:#d6e4ed}
+.lineup-empty{grid-column:1/-1;color:white;text-align:center;z-index:1}
+@media(max-width:360px){main{padding-left:8px;padding-right:8px}.match-sheet{padding-left:9px;padding-right:9px}.match-nav{margin-left:-9px;margin-right:-9px;padding-left:9px;padding-right:9px}.game{padding:10px}.lineup-field{gap:5px;padding:10px 5px}.lineup-player{padding:4px 2px}}
