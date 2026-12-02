@@ -32,7 +32,24 @@ async function load(){
  try{const r=await fetch(url);if(!r.ok)throw Error("No disponible");const data=await r.json();games=data.events||[];loaded=games.length>0}catch(e){}
  // Segunda fuente independiente para MLB: StatsAPI oficial de Major League Baseball.
  if(sport==="baseball"&&!loaded){try{games=await loadMlbStatsApi();loaded=games.length>0}catch(e){}}
+ // Fuente alternativa sin clave para fútbol y baloncesto, con atribución visible.
+ if((sport==="soccer"||sport==="basketball")&&!loaded){try{games=await loadSportScore();loaded=games.length>0}catch(e){}}
  if(loaded)render();else $("#games").innerHTML='<div class="empty">No hay partidos publicados para esta competición ahora mismo, o las fuentes no están respondiendo. Vuelve a actualizar más tarde.</div>'
+}
+async function loadSportScore(){
+ const sportName=sport==="soccer"?"football":"basketball";
+ const r=await fetch("https://sportscore.com/api/widget/matches/?sport="+sportName+"&limit=50&src=scorelive");
+ if(!r.ok)throw Error("SportScore no disponible");
+ const data=await r.json(),items=data.matches||data.events||data.fixtures||[];
+ const getName=t=>typeof t==="string"?t:(t?.name||t?.display_name||t?.displayName||t?.short_name||"Equipo");
+ return items.map((m,i)=>{
+  const h=m.home_team||m.homeTeam||m.home||m.teams?.home||{},a=m.away_team||m.awayTeam||m.away||m.teams?.away||{};
+  const hs=m.home_score??m.homeScore??m.scores?.home??h.score??"–",as=m.away_score??m.awayScore??m.scores?.away??a.score??"–";
+  const home={homeAway:"home",score:hs,team:{displayName:getName(h),abbreviation:h.abbreviation||h.short_name||"LOC",logo:h.logo||h.badge||h.crest||""}};
+  const away={homeAway:"away",score:as,team:{displayName:getName(a),abbreviation:a.abbreviation||a.short_name||"VIS",logo:a.logo||a.badge||a.crest||""}};
+  const st=m.status?.short||m.status?.name||m.status||m.state||"Programado";
+  return {id:String(m.id||m.match_id||m.slug||i),name:getName(a)+" vs "+getName(h),status:{type:{shortDetail:typeof st==="string"?st:"En directo",detail:typeof st==="string"?st:"Estado del partido"}},competitions:[{competitors:[away,home],venue:{fullName:m.venue?.name||m.venue||"Sede no publicada"}}],season:{name:m.competition?.name||m.league?.name||"Fútbol / Baloncesto"},_source:"sportscore",_slug:m.slug||m.match_slug||""};
+ });
 }
 async function loadMlbStatsApi(){
  const d=new Date(),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
