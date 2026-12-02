@@ -4,7 +4,7 @@ const leagues={
  baseball:[["mlb","Major League Baseball"]],
  basketball:[["nba","NBA"],["wnba","WNBA"],["euroleague","EuroLeague"]]
 };
-let sport="soccer",games=[],currentGame=null,currentSummary=null,summaryCache={};
+let sport="soccer",games=[],currentGame=null,currentSummary=null,summaryCache={},loadSequence=0;
 const colors=["#b7f34a","#ffd43b","#4b9cff","#ff555d","#ff8b42","#b08b45","#a77bff","#ff75b7"];
 const sportPath=()=>sport==="baseball"?"baseball/mlb":sport==="basketball"?"basketball/"+$("#league").value:"soccer/"+$("#league").value;
 function setColor(c){document.documentElement.style.setProperty("--accent",c);localStorage.setItem("sl-color",c);document.querySelectorAll(".swatch").forEach(b=>b.classList.toggle("selected",b.dataset.c===c))}
@@ -26,15 +26,18 @@ function init(){
 function fillLeagues(){$("#league").innerHTML=leagues[sport].map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join("")}
 function apiBase(){return "https://site.api.espn.com/apis/site/v2/sports/"+sportPath()}
 async function load(){
- const league=$("#league").value;$("#games").innerHTML='<div class="loading">Buscando marcadores…</div>';
- const url="https://site.api.espn.com/apis/site/v2/sports/"+(sport==="baseball"?"baseball/mlb":sport==="basketball"?"basketball/"+league:"soccer/"+league)+"/scoreboard";
- let loaded=false;
- try{const r=await fetch(url);if(!r.ok)throw Error("No disponible");const data=await r.json();games=data.events||[];loaded=games.length>0}catch(e){}
- // Segunda fuente independiente para MLB: StatsAPI oficial de Major League Baseball.
- if(sport==="baseball"&&!loaded){try{games=await loadMlbStatsApi();loaded=games.length>0}catch(e){}}
- // Fuente alternativa sin clave para fútbol y baloncesto, con atribución visible.
- if((sport==="soccer"||sport==="basketball")&&!loaded){try{games=await loadSportScore();loaded=games.length>0}catch(e){}}
- if(loaded)render();else $("#games").innerHTML='<div class="empty">No hay partidos publicados para esta competición ahora mismo, o las fuentes no están respondiendo. Vuelve a actualizar más tarde.</div>'
+ const requestId=++loadSequence,requestedSport=sport,league=$("#league").value;
+ $("#games").innerHTML='<div class="loading">Buscando marcadores…</div>';
+ const url="https://site.api.espn.com/apis/site/v2/sports/"+(requestedSport==="baseball"?"baseball/mlb":requestedSport==="basketball"?"basketball/"+league:"soccer/"+league)+"/scoreboard";
+ let result=[],loaded=false;
+ try{const r=await fetch(url);if(!r.ok)throw Error("No disponible");const data=await r.json();result=data.events||[];loaded=result.length>0}catch(e){}
+ if(requestId!==loadSequence)return;
+ if(requestedSport==="baseball"&&!loaded){try{result=await loadMlbStatsApi();loaded=result.length>0}catch(e){}}
+ if(requestId!==loadSequence)return;
+ if((requestedSport==="soccer"||requestedSport==="basketball")&&!loaded){try{result=await loadSportScore();loaded=result.length>0}catch(e){}}
+ if(requestId!==loadSequence)return;
+ games=result;
+ if(loaded)render();else $("#games").innerHTML='<div class="empty">No hay partidos publicados para esta competición ahora mismo, o las fuentes no están respondiendo. Vuelve a actualizar más tarde.</div>';
 }
 async function loadSportScore(){
  const sportName=sport==="soccer"?"football":"basketball";
@@ -85,7 +88,8 @@ window.details=async i=>{
 };
 async function loadSummary(){
  const id=currentGame?.id;if(!id)return;
- if(summaryCache[id]){currentSummary=summaryCache[id];return}
+ const cacheKey=[sport,$("#league").value,id].join(":");
+ if(summaryCache[cacheKey]){currentSummary=summaryCache[cacheKey];return}
  try{
   if(currentGame?._source==="sportscore"){
    const sportName=sport==="soccer"?"football":"basketball";
@@ -98,7 +102,7 @@ async function loadSummary(){
    const url=apiBase()+"/summary?event="+encodeURIComponent(id);
    const r=await fetch(url);if(!r.ok)throw Error("summary unavailable");currentSummary=await r.json();
   }
-  summaryCache[id]=currentSummary;
+  summaryCache[cacheKey]=currentSummary;
  }catch(e){currentSummary={};}
 }
 function showTab(tab){
