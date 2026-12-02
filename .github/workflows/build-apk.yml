@@ -21,6 +21,8 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm install
+      - name: Validate JavaScript syntax
+        run: node --check www/app.js
       - run: npx cap add android
       - name: Create premium ScoreLive launcher icon
         run: |
