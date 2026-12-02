@@ -49,7 +49,7 @@ async function load(){
  if(requestId!==loadSequence)return;
  if(requestedSport==="baseball"&&!loaded){try{result=await loadMlbStatsApi();loaded=result.length>0}catch(e){}}
  if(requestId!==loadSequence)return;
- if((requestedSport==="soccer"||requestedSport==="basketball")&&!loaded){try{result=await loadSportScore();loaded=result.length>0}catch(e){}}
+ if((requestedSport==="soccer"||requestedSport==="basketball")&&!loaded&&dateISO(selectedDate)===dateISO(new Date())){try{result=await loadSportScore();loaded=result.length>0}catch(e){}}
  if(requestId!==loadSequence)return;
  games=result;
  if(loaded){updateNetworkStatus();render()}else{updateNetworkStatus("Internet conectado, pero las fuentes deportivas no están respondiendo.");$("#games").innerHTML='<div class="empty">No hay partidos publicados para esta competición ahora mismo, o las fuentes no están respondiendo. Vuelve a actualizar más tarde.</div>'}
