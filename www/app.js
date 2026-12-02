@@ -12,7 +12,7 @@ function init(){
  const saved=localStorage.getItem("sl-color");if(saved)setColor(saved);
  if(localStorage.getItem("sl-theme")==="light")document.body.classList.add("light");
  $("#dateLine").textContent=new Date().toLocaleDateString("es",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
- document.querySelectorAll("#sports button").forEach(b=>b.onclick=()=>{sport=b.dataset.sport;document.querySelectorAll("#sports button").forEach(x=>x.classList.toggle("active",x===b));fillLeagues();load()});
+ $("#liveMenuBtn").onclick=()=>$("#liveMenu").classList.toggle("hidden");document.querySelectorAll("#liveMenu [data-sport]").forEach(b=>b.onclick=()=>{sport=b.dataset.sport;$("#liveMenu").classList.add("hidden");$("#liveMenuBtn").textContent="EN VIVO · "+({soccer:"⚽ Fútbol",baseball:"⚾ MLB",basketball:"🏀 Baloncesto"}[sport])+" ▾";fillLeagues();load()});
  $("#league").onchange=load;$("#refresh").onclick=load;
  $("#themeBtn").onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("sl-theme",document.body.classList.contains("light")?"light":"dark")};
  $("#settingsBtn").onclick=()=>$("#settings").classList.remove("hidden");
@@ -107,7 +107,7 @@ function showTab(tab){
  if(!currentSummary){box.innerHTML="Consultando proveedor de estadísticas…";loadSummary().then(()=>showTab(tab));return}
  const c=currentGame?.competitions?.[0],cs=c?.competitors||[],names=teamNames();
  if(tab==="overview"){
-  box.innerHTML='<h3>Resumen del partido</h3><p>'+cs.map(x=>esc(x.team?.displayName||"Equipo")+" <b>"+esc(x.score??"–")+"</b>").join(" &nbsp; · &nbsp; ")+'</p><p>Estado: '+esc(currentGame.status?.type?.detail||"Por confirmar")+'</p><p>Competición: '+esc(currentGame.season?.name||$("#league").selectedOptions[0]?.textContent||"")+'</p><p>Selecciona las pestañas para consultar alineaciones, incidencias, sede e información estadística que publique el proveedor.</p>';
+  box.innerHTML='<h3>Resumen del partido</h3><p>'+cs.map(x=>esc(x.team?.displayName||"Equipo")+" <b>"+esc(x.score??"–")+"</b>").join(" &nbsp; · &nbsp; ") +'</p><p>Estado: '+esc(currentGame.status?.type?.detail||"Por confirmar")+'</p><p>Competición: '+esc(currentGame.season?.name||$("#league").selectedOptions[0]?.textContent||"")+'</p><h3 class="stats-heading">Estadísticas del partido</h3>'+renderStats(currentSummary,names);
  }else if(tab==="venue"){
   const v=c?.venue||currentSummary.gameInfo?.venue||{};
   box.innerHTML='<h3>Estadio y sede</h3><p><b>' +esc(v.fullName||v.name||"Estadio no publicado")+'</b></p><p>'+esc([v.address?.city,v.address?.country].filter(Boolean).join(", ")||"Ubicación no disponible")+'</p><p>Asistencia: '+esc(currentSummary.gameInfo?.attendance??"No publicada")+'</p><p>Superficie: '+esc(v.grass||v.surface||"No especificada")+'</p>';
@@ -124,6 +124,15 @@ function showTab(tab){
   const p=currentSummary.predictor||currentSummary.winprobability||currentSummary.odds||currentSummary.pickcenter||[];
   box.innerHTML='<h3>Pronóstico del partido</h3>'+renderPrediction(p,names);
  }
+}
+function renderStats(summary,names){
+ const teams=summary?.boxscore?.teams||summary?.teams?.statistics||summary?.statistics?.teams||[];
+ if(!Array.isArray(teams)||!teams.length)return '<p>Las estadísticas detalladas todavía no están disponibles para este encuentro. Se mostrarán aquí cuando el proveedor las publique.</p>';
+ const sides=teams.slice(0,2).map((t,i)=>({name:t.team?.displayName||t.team?.name||t.displayName||names[i]||("Equipo "+(i+1)),stats:t.statistics||t.stats||[]}));
+ const maps=sides.map(s=>new Map(s.stats.map(x=>[x.name||x.label||x.abbreviation,x.displayValue??x.value??x.display??"—"])));
+ const keys=[...new Set(sides.flatMap(s=>s.stats.map(x=>x.name||x.label||x.abbreviation).filter(Boolean)))];
+ if(!keys.length)return '<p>El proveedor aún no ha publicado estadísticas para este partido.</p>';
+ return '<div class="stats-table"><div class="stats-head"><b>'+esc(sides[0].name)+'</b><b>ESTADÍSTICA</b><b>'+esc(sides[1]?.name||"") +'</b></div>'+keys.map(k=>'<div class="stats-row"><span>'+esc(maps[0].get(k)??"—")+'</span><b>'+esc(k)+'</b><span>'+esc(maps[1]?.get(k)??"—")+'</span></div>').join("")+'</div>';
 }
 function renderRoster(groups,names){
  if(!Array.isArray(groups)||!groups.length)return '<p>El proveedor no ha publicado las alineaciones oficiales. Cuando estén disponibles aparecerán aquí; no mostraremos jugadores inventados.</p>';
