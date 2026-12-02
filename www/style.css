@@ -46,3 +46,6 @@
 .network-status{position:relative;z-index:3;text-align:center;padding:9px 12px;font-size:10px;font-weight:900;letter-spacing:.65px;border-bottom:1px solid var(--line)}
 .network-status.online{background:#10271b;color:#7be39a}.network-status.offline{background:#421b20;color:#ff9ba3}.network-status.limited{background:#392b12;color:#ffd27a}
 body.light .network-status.online{background:#e2f8e9;color:#176b35}body.light .network-status.offline{background:#ffeaec;color:#a52230}body.light .network-status.limited{background:#fff4d9;color:#805400}
+
+/* Calendario horizontal de los próximos siete días */
+.date-picker{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0 0 14px;overflow-x:auto}.day-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:10px 3px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:10px;text-transform:capitalize}.day-chip b{font-size:9px;letter-spacing:.3px}.day-chip span{font-size:11px;color:var(--text)}.day-chip.active{background:var(--accent);border-color:var(--accent);color:#10170a;font-weight:900}.day-chip.active span{color:#10170a}@media(max-width:420px){.date-picker{gap:4px}.day-chip{padding:9px 1px;font-size:9px}.day-chip b{font-size:8px}.day-chip span{font-size:10px}}
