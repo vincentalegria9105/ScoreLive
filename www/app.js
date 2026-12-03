@@ -524,7 +524,7 @@ async function loadSummary(force=false){
    });
    const plays=(raw.liveData?.plays?.allPlays||[]).map(p=>({clock:{displayValue:p.about?.inning?((p.about.isTopInning?"Alta":"Baja")+" · Entrada "+p.about.inning):""},text:p.result?.description||p.result?.event||"",shortText:[p.matchup?.batter?.fullName&&("Bateador: "+p.matchup.batter.fullName),p.matchup?.pitcher?.fullName&&("Lanzador: "+p.matchup.pitcher.fullName),p.result?.eventType&&("Acción: "+p.result.eventType),p.result?.type&&("Resultado: "+p.result.type),p.result?.rbi>0&&("Carreras impulsadas: "+p.result.rbi),p.about?.outs!=null&&("Outs: "+p.about.outs)].filter(Boolean).join(" · "),team:{displayName:p.matchup?.batter?.fullName||""}}));
    const venue=gameData.venue||{};
-   currentSummary={boxscore:{teams:sides},probableLineups:sides.map(s=>({team:s.team,roster:s.roster})),plays:{items:plays},gameInfo:{venue:{fullName:venue.name||"Estadio no publicado",address:{city:venue.location||"",country:""}},baseRunners:{first:!!raw.liveData?.linescore?.offense?.first,second:!!raw.liveData?.linescore?.offense?.second,third:!!raw.liveData?.linescore?.offense?.third,outs:raw.liveData?.linescore?.outs??null,inning:raw.liveData?.linescore?.currentInning??null,half:raw.liveData?.linescore?.inningState||""}}};
+   currentSummary={boxscore:{teams:sides},probableLineups:sides.map(s=>({team:s.team,roster:s.roster})),plays:{items:plays},gameInfo:{venue:{fullName:venue.name||"Estadio no publicado",address:{city:venue.location||"",country:""}},baseRunners:raw.liveData?.linescore?{first:!!raw.liveData.linescore.offense?.first,second:!!raw.liveData.linescore.offense?.second,third:!!raw.liveData.linescore.offense?.third,outs:raw.liveData.linescore.outs??null,inning:raw.liveData.linescore.currentInning??null,half:raw.liveData.linescore.inningState||""}:null}};
   }else{
    const url=apiBase()+"/summary?event="+encodeURIComponent(id);
    const r=await fetch(url);if(!r.ok)throw Error("summary unavailable");currentSummary=await r.json();try{const pr=await fetch(apiBase()+"/playbyplay?event="+encodeURIComponent(id));if(pr.ok){const pb=await pr.json();currentSummary.plays=currentSummary.plays||pb.plays||pb;currentSummary.commentary=currentSummary.commentary||pb.commentary||null;}}catch(e){}
@@ -566,7 +566,8 @@ function renderMatchIncidents(summary){
 }
 
 function renderStandings(summary){
- const data=summary?.standings?.entries||summary?.standings?.groups?.flatMap(g=>g.standings?.entries||g.entries||[])||summary?.league?.standings?.entries||[];
+ const groupRows=Array.isArray(summary?.standings?.groups)?summary.standings.groups.flatMap(g=>g.standings?.entries||g.entries||[]):[];
+ const data=summary?.standings?.entries||groupRows||summary?.league?.standings?.entries||[];
  if(!Array.isArray(data)||!data.length)return '<p>La clasificación de esta competición no está disponible en la fuente para este partido.</p>';
  const value=(entry,keys)=>{const stats=entry.stats||[];const found=stats.find(x=>keys.includes(String(x.name||x.abbreviation||"").toLowerCase()));return found?.displayValue??found?.value??"—"};
  return '<div class="standings-table"><div class="standings-row standings-head"><b>#</b><b>Equipo</b><b>PJ</b><b>G</b><b>E</b><b>P</b><b>PTS</b></div>'+data.map((e,i)=>'<div class="standings-row"><b>'+(i+1)+'</b><span>'+esc(e.team?.displayName||e.team?.name||e.name||"Equipo")+'</span><span>'+esc(value(e,["gamesplayed","played"]))+'</span><span>'+esc(value(e,["wins","win"]))+'</span><span>'+esc(value(e,["ties","draws","tie"]))+'</span><span>'+esc(value(e,["losses","loss"]))+'</span><strong>'+esc(value(e,["points","pts"]))+'</strong></div>').join("")+'</div>';
