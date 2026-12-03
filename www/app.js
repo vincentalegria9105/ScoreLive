@@ -585,6 +585,8 @@ function showTab(tab){
  if(tab==="overview"){
   const v=c?.venue||currentSummary.gameInfo?.venue||{},imgs=v.images||[],photo=v.image?.href||v.image||imgs[0]?.href||imgs[0]?.url||"",capacity=v.capacity||v.seatingCapacity||v.maxCapacity||currentSummary.gameInfo?.venue?.capacity,venueName=v.fullName||v.name||"Estadio no publicado";
   box.innerHTML='<h3>Resumen del partido</h3><p>'+cs.map(x=>esc(x.team?.displayName||"Equipo")+" <b>"+esc(x.score??"–")+"</b>").join(" &nbsp; · &nbsp; ")+'</p><p>Estado: '+esc(spanishStatus(currentGame.status?.type?.detail||"Por confirmar"))+'</p><p>Competición: '+esc(currentGame.season?.name||$("#league").selectedOptions[0]?.textContent||"")+'</p><h3 class="stats-heading">Goles y cambios</h3>'+renderMatchIncidents(currentSummary)+'<h3 class="stats-heading">Estadio</h3><section class="venue-card">'+(photo?'<img class="venue-photo" src="'+esc(photo)+'" alt="Estadio '+esc(venueName)+'" loading="lazy">':'<div class="venue-photo-placeholder" id="venuePhotoPlaceholder">🏟️<span>Buscando fotografía del estadio…</span></div>')+'<b>'+esc(venueName)+'</b><p>Capacidad: '+esc(capacity?Number(capacity).toLocaleString("es")+" espectadores":"No publicada")+'</p></section>';
+  if(currentGame?._sport==="baseball")box.innerHTML=box.innerHTML.replace('<h3 class="stats-heading">Goles y cambios</h3>','<h3 class="stats-heading">Situación del juego</h3>'+renderBaseDiamond(currentSummary)+'<h3 class="stats-heading">Jugadas destacadas</h3>');
+  else if(currentGame?._sport==="basketball")box.innerHTML=box.innerHTML.replace("Goles y cambios","Resumen de acciones");
   if(!photo&&venueName!=="Estadio no publicado")loadVenuePhoto(venueName);
  }else if(tab==="standings"){
   box.innerHTML='<h3>Clasificación</h3>'+renderStandings(currentSummary);
