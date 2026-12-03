@@ -544,7 +544,7 @@ function showTab(tab){
   if(!photo&&venueName!=="Estadio no publicado")loadVenuePhoto(venueName);
  }else if(tab==="lineups"){
   const groups=currentSummary.probableLineups||currentSummary.probable_lineups||currentSummary.rosters||currentSummary.lineups||currentSummary.boxscore?.players||[];
-  box.innerHTML='<h3>Alineaciones y jugadores</h3>'+renderRoster(groups,names);
+  box.innerHTML='<h3>'+(currentGame?._sport==="basketball"?"Jugadores y estadísticas individuales":currentGame?._sport==="baseball"?"Bateo y lanzadores":"Alineaciones y jugadores")+'</h3>'+(currentGame?._sport==="basketball"?renderPlayerBoxscore(currentSummary):renderRoster(groups,names));
  }else if(tab==="timeline"){
   const plays=extractMatchEvents(currentSummary);
   box.innerHTML='<h3>Narración minuto a minuto</h3><p class="muted">Acciones importantes narradas en español.</p>'+renderItems(plays,x=>[x.clock?.displayValue||x.time?.displayValue||x.period?.displayValue||"",translateEvent(eventDescription(x))].filter(Boolean).join(" · "),"El proveedor todavía no ofrece una narración escrita para este partido.");
@@ -585,6 +585,27 @@ function renderStats(summary,names){
  const keys=[...new Set(sides.flatMap(s=>s.stats.map(x=>x.name||x.label||x.abbreviation).filter(Boolean)))];
  if(!keys.length)return '<p>El proveedor aún no ha publicado estadísticas para este partido.</p>';
  return '<div class="stats-table"><div class="stats-head"><b>'+esc(sides[0].name)+'</b><b>ESTADÍSTICA</b><b>'+esc(sides[1]?.name||"") +'</b></div>'+keys.map(k=>'<div class="stats-row"><span>'+esc(maps[0].get(k)??"—")+'</span><b>'+esc(statLabel(k))+'</b><span>'+esc(maps[1]?.get(k)??"—")+'</span></div>').join("")+'</div>';
+}
+function renderPlayerBoxscore(summary){
+ const groups=summary?.boxscore?.players||summary?.players||[];
+ if(!Array.isArray(groups)||!groups.length)return '<p>El proveedor todavía no ha publicado las estadísticas individuales de los jugadores.</p>';
+ const wanted=['MIN','FG','3PT','FT','REB','AST','STL','BLK','TO','PTS'];
+ const labels={MIN:'MIN',FG:'TC','3PT':'3P',FT:'TL',REB:'REB',AST:'AST',STL:'ROB',BLK:'TAP',TO:'PER',PTS:'PTS'};
+ const sections=groups.map(group=>{
+  const team=group.team?.displayName||group.team?.name||'Equipo';
+  const athletes=(group.statistics||[]).flatMap(block=>{
+   const names=block.names||block.labels||[];
+   return (block.athletes||[]).map(row=>{
+    const raw=row.stats||row.statistics||[];
+    const stats=Array.isArray(raw)?Object.fromEntries(names.map((n,i)=>[String(n).toUpperCase(),raw[i]??'—'])):raw;
+    const athlete=row.athlete||row.player||{};
+    return {name:athlete.displayName||athlete.fullName||row.displayName||row.name||'Jugador',stats};
+   });
+  });
+  if(!athletes.length)return '';
+  return '<section class="player-boxscore-team"><h4>'+esc(team)+'</h4><div class="player-boxscore-scroll"><table class="player-boxscore"><thead><tr><th>Jugador</th>'+wanted.map(k=>'<th>'+labels[k]+'</th>').join('')+'</tr></thead><tbody>'+athletes.map(p=>'<tr><td>'+esc(p.name)+'</td>'+wanted.map(k=>'<td>'+esc(p.stats[k]??p.stats[k.toLowerCase()]??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>';
+ }).join('');
+ return sections||'<p>No hay estadísticas individuales publicadas para este encuentro.</p>';
 }
 function renderRoster(groups,names){
  const competitors=currentGame?.competitions?.[0]?.competitors||[],home=competitors.find(x=>x.homeAway==="home")||competitors[0]||{},away=competitors.find(x=>x.homeAway==="away")||competitors[1]||{};
