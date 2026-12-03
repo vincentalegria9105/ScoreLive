@@ -103,7 +103,7 @@ function init(){
  $("#favoriteLeagues").addEventListener("change",renderFavoriteCatalog);
  fillLeagues();renderHomeTeams();if($("#sportApiKeyInput"))$("#sportApiKeyInput").value=sportApiKey;$("#favoriteLeagues").innerHTML='<option value="all">Todas las ligas</option>'+Object.entries(leagues).flatMap(([sp,arr])=>arr.map(([id,n])=>'<option value="'+sp+"|"+id+'">'+n+'</option>')).join("");renderDateStrip();renderFavoriteLeagueDirectory();load();loadFavoriteCatalog();
  // Actualiza los marcadores automáticamente mientras la app está visible.
- setInterval(()=>{if(!document.hidden){load().then(()=>refreshOpenMatch())}},20000);
+ setInterval(()=>{if(!document.hidden){load().then(()=>refreshOpenMatch())}},120000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
  if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
@@ -170,7 +170,8 @@ async function loadSportApiMatches(sp,day){
   return (fixtures.data||[]).filter(m=>allowed.has(idMap.get(String(m.league_id)))).map(m=>sportApiFootballEvent(m,idMap.get(String(m.league_id))));
  }
  if(sp==="basketball"){
-  const d=await sportApiRequest("/basketball/games/date/"+dateISO(selectedDate),45),allowed=activeLeagueOnly?new Set([$("#league").value]):new Set((leagues.basketball||[]).map(x=>x[0]));
+  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Toronto";
+  const d=await sportApiRequest("/basketball/games/date/"+dateISO(selectedDate)+"?tz="+encodeURIComponent(tz),45),allowed=activeLeagueOnly?new Set([$("#league").value]):new Set((leagues.basketball||[]).map(x=>x[0]));
   return (d.data||[]).filter(m=>allowed.has(m.league?.slug)).map(sportApiBasketballEvent);
  }
  return [];
@@ -259,8 +260,8 @@ async function loadMlbStatsApi(){
  const data=await r.json(),list=(data.dates||[]).flatMap(x=>x.games||[]);
  return list.map(g=>{
   const h=g.teams?.home||{},a=g.teams?.away||{},ht=h.team||{},at=a.team||{};
-  const home={homeAway:"home",score:h.score??"–",probablePitcher:h.probablePitcher||null,team:{displayName:ht.name||"Local",name:ht.name,abbreviation:ht.abbreviation,logo:ht.id?"https://www.mlbstatic.com/team-logos/"+ht.id+".svg":""}};
-  const away={homeAway:"away",score:a.score??"–",probablePitcher:a.probablePitcher||null,team:{displayName:at.name||"Visitante",name:at.name,abbreviation:at.abbreviation,logo:at.id?"https://www.mlbstatic.com/team-logos/"+at.id+".svg":""}};
+  const home={homeAway:"home",score:h.score??"–",probablePitcher:h.probablePitcher||null,team:{id:ht.id,displayName:ht.name||"Local",name:ht.name,abbreviation:ht.abbreviation,logo:ht.id?"https://www.mlbstatic.com/team-logos/"+ht.id+".svg":""}};
+  const away={homeAway:"away",score:a.score??"–",probablePitcher:a.probablePitcher||null,team:{id:at.id,displayName:at.name||"Visitante",name:at.name,abbreviation:at.abbreviation,logo:at.id?"https://www.mlbstatic.com/team-logos/"+at.id+".svg":""}};
   const state=g.status?.detailedState||g.status?.abstractGameState||"Programado";
   const inning=g.linescore?.currentInning?(" · "+(g.linescore.inningState||"") +" "+g.linescore.currentInning):"";
   const abstractState=g.status?.abstractGameState||"Preview",gameState=abstractState==="Live"?"in":abstractState==="Final"?"post":"pre";
@@ -431,7 +432,17 @@ async function loadSummary(force=false){
  const cacheKey=[sport,$("#league").value,id].join(":");
  if(!force&&summaryCache[cacheKey]){currentSummary=summaryCache[cacheKey];return}
  try{
-  if(currentGame?._source==="sportscore"){
+  if(currentGame?._source==="sportapi"){
+   if(currentGame._sport==="soccer"){
+    const raw=await sportApiRequest("/fixtures/"+encodeURIComponent(id),30),m=raw.fixture||raw.data||raw;
+    const plays=(m.events||[]).map((e,i)=>({id:e.id||i,type:{text:e.event_type||e.type||"Evento"},text:e.extra_info||e.event_type||e.type||"",minute:e.minute||"",player:{displayName:e.player_name||e.player||"Jugador"},team:{displayName:e.team_side==="home"?teamNames()[0]:teamNames()[1]}}));
+    currentSummary={...m,plays:{items:plays},boxscore:{teams:[]},probableLineups:[],gameInfo:{venue:{fullName:m.home_stadium||m.venue||"Estadio no publicado",capacity:m.capacity||null}}};
+   }else if(currentGame._sport==="basketball"){
+    const raw=await sportApiRequest("/basketball/games/"+encodeURIComponent(id),30),m=raw.data||raw,stats=m.stats||{};
+    const toStats=o=>Object.entries(o||{}).map(([name,value])=>({name,displayValue:String(value)}));
+    currentSummary={...m,boxscore:{teams:[{team:{displayName:m.home?.name||teamNames()[0]},statistics:toStats(stats.home)},{team:{displayName:m.away?.name||teamNames()[1]},statistics:toStats(stats.away)}]},plays:{items:[]},probableLineups:[],gameInfo:{venue:{fullName:m.venue||"Estadio no publicado"}}};
+   }else currentSummary={boxscore:{teams:[]},plays:{items:[]},probableLineups:[],gameInfo:{}};
+  }else if(currentGame?._source==="sportscore"){
    const sportName=sport==="soccer"?"football":"basketball";
    const lookup=currentGame._slug?("slug="+encodeURIComponent(currentGame._slug)):("id="+encodeURIComponent(id));
    const r=await fetch("https://sportscore.com/api/widget/match/?sport="+sportName+"&"+lookup+"&src=scorelive");
