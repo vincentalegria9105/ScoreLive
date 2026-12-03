@@ -221,7 +221,8 @@ async function load(){
   result.push(...got.filter(x=>x.status==="fulfilled").flatMap(x=>x.value));
   if(requestId!==loadSequence)return;
  }
- if(liveOnly){try{const mlbLive=await loadMlbStatsApi();result.push(...mlbLive.map(g=>({...g,_sport:"baseball",_league:"mlb",_leagueName:"Major League Baseball"})))}catch(e){}}\n if(requestedSport==="baseball"&&!result.length){try{result=(await loadMlbStatsApi()).map(g=>({...g,_sport:"baseball",_league:"mlb",_leagueName:"Major League Baseball"}))}catch(e){}}
+ if(liveOnly){try{const mlbLive=await loadMlbStatsApi();result.push(...mlbLive.map(g=>({...g,_sport:"baseball",_league:"mlb",_leagueName:"Major League Baseball"})))}catch(e){}}
+ if(requestedSport==="baseball"&&!result.length){try{result=(await loadMlbStatsApi()).map(g=>({...g,_sport:"baseball",_league:"mlb",_leagueName:"Major League Baseball"}))}catch(e){}}
  if(!liveOnly&&requestedSport!=="baseball"&&!result.length&&dateISO(selectedDate)===dateISO(new Date())){try{result=(await loadSportScore()).map(g=>({...g,_sport:requestedSport,_league:$("#league").value,_leagueName:$("#league").selectedOptions[0]?.textContent||"Competición"}))}catch(e){}}
  if(requestId!==loadSequence)return;
  if(successfulFeeds===0){
