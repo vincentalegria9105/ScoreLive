@@ -199,6 +199,7 @@ async function load(){
  if(!navigator.onLine){updateNetworkStatus();$("#games").innerHTML="<div class=empty>Estás sin conexión a internet. Conéctate para consultar los marcadores en directo.</div>";return}
  updateNetworkStatus();$("#games").innerHTML='<div class="loading">Cargando partidos de las ligas…</div>';
  const selectedDay=liveOnly?dateKey(new Date()):dateKey(selectedDate);
+ let sportApiGames=[];
  if(sportApiKey&&!liveOnly){
   try{
    let apiGames=await loadSportApiMatches(requestedSport,selectedDay);
@@ -206,15 +207,15 @@ async function load(){
    if(requestedSport==="baseball")apiGames=(await loadMlbStatsApi()).map(g=>({...g,_sport:"baseball",_league:"mlb",_leagueName:"Major League Baseball"}));
    if(liveOnly)apiGames=apiGames.filter(isGameLive);
    if(apiGames.length){
-    games=apiGames;
-    updateNetworkStatus();render();return;
+    sportApiGames=apiGames;
+    updateNetworkStatus();
    }
    // Una respuesta válida pero vacía no debe bloquear el proveedor alternativo.
    updateNetworkStatus("SportAPI no publicó partidos para esta fecha; consultando fuentes alternativas.");
   }catch(e){updateNetworkStatus("SportAPI no respondió ("+e.message+"). Se intentará el proveedor alternativo.");}
  }
  const sources=liveOnly?[...leagues.soccer.map(x=>({sp:"soccer",lg:x[0],path:"soccer/"+x[0],name:x[1]})),{sp:"baseball",lg:"mlb",path:"baseball/mlb",name:"Major League Baseball"},...leagues.basketball.map(x=>({sp:"basketball",lg:x[0],path:"basketball/"+x[0],name:x[1]}))]:(activeLeagueOnly?(leagues[requestedSport]||[]).filter(([lg])=>lg===$("#league").value):(leagues[requestedSport]||[])).map(([lg,name])=>({sp:requestedSport,lg,path:requestedSport==="baseball"?"baseball/mlb":requestedSport+"/"+lg,name}));
- let result=[],successfulFeeds=0;
+ let result=sportApiGames.slice(),successfulFeeds=0;
  for(let i=0;i<sources.length;i+=6){
   const batch=sources.slice(i,i+6);
   const got=await Promise.allSettled(batch.map(async item=>{
@@ -232,7 +233,7 @@ async function load(){
  if(requestedSport==="baseball"&&!result.length){try{result=(await loadMlbStatsApi()).map(g=>({...g,_sport:"baseball",_league:"mlb",_leagueName:"Major League Baseball"}))}catch(e){}}
  if(!liveOnly&&requestedSport!=="baseball"&&!result.length&&dateISO(selectedDate)===dateISO(new Date())){try{result=(await loadSportScore()).map(g=>({...g,_sport:requestedSport,_league:$("#league").value,_leagueName:$("#league").selectedOptions[0]?.textContent||"Competición"}))}catch(e){}}
  if(requestId!==loadSequence)return;
- if(successfulFeeds===0){
+ if(successfulFeeds===0&&!result.length){
   games=[];updateNetworkStatus("No se pudo conectar con el proveedor de marcadores. Pulsa Actualizar o revisa tu conexión.");
   $("#games").innerHTML='<div class="empty">No fue posible consultar los partidos de esta fecha. La conexión al proveedor falló; vuelve a intentarlo en unos segundos.</div>';
   return;
