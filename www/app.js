@@ -33,16 +33,16 @@ function applyTheme(theme){
  const sel=$("#themeSelect");if(sel)sel.value=theme;
 }
 const uiText={
- es:{home:"Partidos",favorites:"Siguiendo",settings:"Más",settingsTitle:"Configuración",appearance:"Apariencia",accent:"Color de la aplicación",theme:"Tema",language:"Idioma",support:"Ayuda y soporte",type:"Tipo de reporte",details:"Cuéntanos qué ocurrió",send:"Enviar reporte",directory:"Equipos de esta competición",hint:"Describe el error o tu sugerencia. Se abrirá GitHub para enviar el reporte.",league:"Competición",refresh:"Actualizar"},
- en:{home:"Matches",favorites:"Following",settings:"More",settingsTitle:"Settings",appearance:"Appearance",accent:"App color",theme:"Theme",language:"Language",support:"Help & support",type:"Report type",details:"Tell us what happened",send:"Send report",directory:"Teams in this competition",hint:"Describe the issue or suggestion. GitHub will open so you can submit it.",league:"Competition",refresh:"Refresh"},
- pt:{home:"Jogos",favorites:"Seguindo",settings:"Mais",settingsTitle:"Configurações",appearance:"Aparência",accent:"Cor do aplicativo",theme:"Tema",language:"Idioma",support:"Ajuda e suporte",type:"Tipo de relato",details:"Conte o que aconteceu",send:"Enviar relato",directory:"Equipes desta competição",hint:"Descreva o erro ou sugestão. O GitHub será aberto para enviar o relato.",league:"Competição",refresh:"Atualizar"}
+ es:{home:"Partidos",news:"Noticias",leagues:"Ligas",favorites:"Siguiendo",settings:"Más",settingsTitle:"Configuración",appearance:"Apariencia",accent:"Color de la aplicación",theme:"Tema",language:"Idioma",support:"Ayuda y soporte",type:"Tipo de reporte",details:"Cuéntanos qué ocurrió",send:"Enviar reporte",directory:"Equipos de esta competición",hint:"Describe el error o tu sugerencia. Se abrirá GitHub para enviar el reporte.",league:"Competición",refresh:"Actualizar"},
+ en:{home:"Matches",news:"News",leagues:"Leagues",favorites:"Following",settings:"More",settingsTitle:"Settings",appearance:"Appearance",accent:"App color",theme:"Theme",language:"Language",support:"Help & support",type:"Report type",details:"Tell us what happened",send:"Send report",directory:"Teams in this competition",hint:"Describe the issue or suggestion. GitHub will open so you can submit it.",league:"Competition",refresh:"Refresh"},
+ pt:{home:"Jogos",news:"Notícias",leagues:"Ligas",favorites:"Seguindo",settings:"Mais",settingsTitle:"Configurações",appearance:"Aparência",accent:"Cor do aplicativo",theme:"Tema",language:"Idioma",support:"Ajuda e suporte",type:"Tipo de relato",details:"Conte o que aconteceu",send:"Enviar relato",directory:"Equipes desta competição",hint:"Descreva o erro ou sugestão. O GitHub será aberto para enviar o relato.",league:"Competição",refresh:"Atualizar"}
 };
 function applyLanguage(lang){
  if(!uiText[lang])lang="es";
  localStorage.setItem("sl-language",lang);document.documentElement.lang=lang;
  const t=uiText[lang]||uiText.es,english=lang==="en",portuguese=lang==="pt";
  const put=(id,value)=>{const el=$("#"+id);if(el)el.textContent=value;};
- put("navHome",t.home);put("navFavorites",t.favorites);put("navSettings",t.settings);
+ put("navHome",t.home);put("navNews",t.news);put("navLeagues",t.leagues);put("navFavorites",t.favorites);put("navSettings",t.settings);
  put("settingsTitle",t.settingsTitle);put("appearanceTitle",t.appearance);put("accentLabel",t.accent);
  put("themeLabel",t.theme);put("languageLabel",t.language);put("supportTitle",t.support);
  put("reportTypeLabel",t.type);put("reportTextLabel",t.details);put("sendFeedback",t.send);
@@ -457,7 +457,7 @@ function render(){
  (activeLeagueOnly?(leagues[sport]||[]).filter(([id])=>id===$("#league").value):(leagues[sport]||[])).forEach(([id,name])=>byLeague.set(id,{id,name,games:[]}));
  games.forEach(g=>{const sp=g._sport||sport;if(sp!==sport&&!liveOnly)return;const id=g._league||$("#league").value;if(activeLeagueOnly&&!liveOnly&&id!==$("#league").value)return;let group=byLeague.get(id);if(!group){group={id,name:g._leagueName||g.season?.name||id,games:[]};byLeague.set(id,group)}group.games.push(g)});
  if(!games.length){const dateLabel=new Date(selectedDate).toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"});box.innerHTML='<section class="empty-state"><div class="empty-state-icon">◷</div><p class="eyebrow">SIN ENCUENTROS PARA ESTA FECHA</p><h3>Hoy el marcador está en calma</h3><p>No encontramos partidos publicados para '+esc(dateLabel)+'. Prueba otra fecha o actualiza los resultados.</p><button type="button" class="empty-state-action" onclick="load()">↻ Actualizar partidos</button></section>';return;}
- const groups=[...byLeague.values()];
+ const groups=[...byLeague.values()].filter(group=>group.games.length>0);
  if(!groups.length){box.innerHTML='<div class="empty-state"><h3>No hay ligas disponibles</h3><p>Vuelve a intentarlo en unos instantes.</p><button class="empty-state-action" onclick="load()">Actualizar</button></div>';return}
  box.innerHTML=groups.map(group=>{
   const sorted=group.games.slice().sort((a,b)=>{const fav=g=>((g.competitions?.[0]?.competitors)||[]).some(t=>isFav(t.team,g._sport||sport,g._league||group.id));return Number(fav(b))-Number(fav(a))||new Date(a.date||0)-new Date(b.date||0)});
