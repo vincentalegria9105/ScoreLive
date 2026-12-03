@@ -330,3 +330,125 @@ body.light .league-accordion,body.light .hub-sport-group,body.light .hub-followi
  .match-sheet .detail-tabs button{padding:9px 10px}
  .bottom-nav button b{font-size:7px}
 }
+
+
+/* SCORELIVE MATCHDAY — layout rebuilt from the three reviewed recordings */
+:root{--sl-ink:#07111d;--sl-surface:#0d1926;--sl-card:#122233;--sl-stroke:#26394b;--sl-muted:#91a1b0;--sl-lime:#b9ef63}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--sl-ink);color:#f2f6f8}
+header{height:58px;padding:0 15px;background:#08131ff5;border-bottom:1px solid #ffffff12;box-shadow:none}
+.brand .mark{width:34px;height:34px;padding:0;display:grid;place-items:center;border:0;border-radius:10px;background:linear-gradient(145deg,#c7f47a,#87bc3f);color:#102018;font-size:22px}
+.brand .mark span{display:none}
+.brand b{font-size:17px;font-weight:850;letter-spacing:-.5px}
+.brand small{font-size:8px;letter-spacing:1.5px}
+header .actions button{width:34px;height:34px;padding:0;border:1px solid #26394b;border-radius:10px;background:#122233;color:#dbe5ec}
+main{width:min(100%,760px);padding:13px 12px calc(92px + env(safe-area-inset-bottom))}
+.home-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px 11px}
+.home-heading .eyebrow{margin:0 0 3px;color:#9db1c1;font-size:8px;letter-spacing:1.7px}
+.home-heading h1{margin:0;font-size:22px;font-weight:900;letter-spacing:-.65px;color:#f4f7f9}
+.home-heading h1 span{color:#93a6b5;font-size:14px;font-weight:650}
+.live-pill{border:1px solid #a9434d55;border-radius:9px;background:#381e263d;color:#ff8087;padding:8px 10px;font-size:9px;font-weight:900;letter-spacing:.55px}
+.live-pill i{width:6px;height:6px;background:#ff5964;box-shadow:0 0 0 3px #ff59641c}
+.sport-banner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 11px;padding:4px;border:1px solid #26394b;border-radius:13px;background:#0d1a28}
+.sport-tile{min-height:49px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:7px 3px;border:1px solid transparent;border-radius:9px;background:transparent;color:#91a3b2}
+.sport-tile span{font-size:17px;line-height:1}
+.sport-tile b{font-size:8px;letter-spacing:.2px}
+.sport-tile.active{border-color:#b9ef6355;background:#1b302b;color:#c4f37d;box-shadow:none}
+.date-line{margin:11px 3px 7px;color:#9aabba;font-size:9px;font-weight:800;letter-spacing:1px}
+.date-picker{display:block;margin:0 0 14px;padding:8px 9px 9px;border:1px solid #26394b;border-radius:13px;background:#0d1a28;overflow:hidden}
+.calendar-monthbar{display:flex;align-items:center;justify-content:space-between;padding:0 1px 8px;color:#d6e0e7;font-size:10px;letter-spacing:1px}
+.month-arrow{width:27px;height:27px;padding:0;border:1px solid #26394b;border-radius:8px;background:#132436;color:#c3f37b;font-size:18px}
+.calendar-days{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory}
+.calendar-days::-webkit-scrollbar{display:none}
+.day-chip{flex:1 0 0;min-width:37px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 2px;border:1px solid transparent;border-radius:9px;background:#152638;color:#94a6b5;scroll-snap-align:center}
+.day-chip b{font-size:7px;letter-spacing:.2px}
+.day-chip span{font-size:14px;font-weight:850}
+.day-chip.active{border-color:#b9ef63;background:#b9ef63;color:#172416;box-shadow:0 3px 12px #b9ef6320}
+.home-leagues{margin-top:2px}
+.section-heading{display:flex;align-items:center;justify-content:space-between;margin:0 2px 9px}
+.section-heading .eyebrow{margin:0 0 2px;font-size:8px;letter-spacing:1.5px}
+.section-heading h2{margin:0;font-size:16px;font-weight:900;letter-spacing:-.3px}
+.section-heading #refresh{padding:7px 10px;border:1px solid #26394b;border-radius:9px;background:#132436;color:#c0f17a;font-size:10px;font-weight:800}
+.games{display:grid;gap:8px}
+.league-accordion{overflow:hidden;border:1px solid #26394b;border-radius:12px;background:#0e1b29;box-shadow:none}
+.league-accordion>summary{min-height:48px;display:flex;align-items:center;gap:9px;padding:9px 11px;list-style:none;cursor:pointer}
+.league-accordion>summary::-webkit-details-marker{display:none}
+.league-accordion-flag{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:8px;background:#192b3a;font-size:16px}
+.league-accordion-name{flex:1;min-width:0;color:#edf3f6;font-size:11px;font-weight:850}
+.league-accordion-count{min-width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:#1b2d3d;color:#aebdca;font-size:9px;font-weight:850}
+.league-accordion-chevron{color:#b9ef63;font-size:16px}
+.league-accordion-matches{padding:0 9px 5px}
+.game{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin:0;padding:10px 4px;border:0;border-top:1px solid #26394b;border-radius:0;background:transparent;box-shadow:none;cursor:pointer}
+.game-top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;color:#91a3b2;font-size:8px}
+.game-top>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
+.game-top .status{flex:0 0 auto;color:#aebdca;font-size:8px;font-weight:800}
+.game .teams{grid-column:1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 9px;align-items:center}
+.game .team{display:flex;align-items:center;gap:7px;min-width:0;margin:0;color:#eaf0f4;font-size:11px;font-weight:750}
+.game .team span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.game .team .crest-img,.game .team .crest-fallback{width:21px;height:21px;min-width:21px}
+.game .score{grid-column:2;grid-row:2;align-self:center;min-width:27px;text-align:right;color:#f5f8fa;font-size:14px;font-weight:900;line-height:1.55}
+.game .score:empty{display:none}
+.game .score-time{grid-column:1/-1;grid-row:3;margin:1px 0 0 28px;color:#b9ef63;font-size:9px;font-weight:800}
+.game-foot{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:13px;margin:3px 0 0;padding:5px 0 0;border-top:1px solid #ffffff08;color:#8093a3;font-size:8px}
+.game-foot>span:first-child{margin-right:auto;max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.game-star{padding:2px 5px;border:0;background:transparent;color:#b9ef63;font-size:16px}
+.game .open-match{color:#b9ef63;font-size:8px;font-weight:900;letter-spacing:.4px}
+.game:active{transform:none;background:#ffffff05}
+.empty-state{min-height:190px;padding:23px 18px;border:1px dashed #34495b;border-radius:14px;background:#0d1a28}
+.empty-state-icon{width:42px;height:42px;border-radius:12px;font-size:22px}
+.empty-state h3{font-size:15px}
+.empty-state p:not(.eyebrow){font-size:10px}
+.home-favorites{margin-top:16px;padding:12px;border:1px solid #26394b;border-radius:12px;background:#0e1b29}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));min-height:59px;padding:5px 5px calc(5px + env(safe-area-inset-bottom));border-top:1px solid #26394b;background:#08131ff7;box-shadow:0 -8px 24px #0003;backdrop-filter:blur(18px)}
+.bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:44px;padding:3px 1px;border:0;border-radius:9px;background:transparent;color:#8fa1b0}
+.bottom-nav button span{font-size:17px;line-height:1}
+.bottom-nav button b{font-size:8px;font-weight:750;white-space:nowrap}
+.bottom-nav button.active{background:#b9ef6310;color:#c3f37b}
+.match-screen{background:#07111d}
+.match-sheet{width:min(100%,760px);padding:0 12px calc(30px + env(safe-area-inset-bottom));background:#07111d}
+.match-nav{height:52px;margin:0 -12px 8px;padding:0 12px;background:#08131ff7;border-bottom:1px solid #ffffff10}
+.back-match{padding:8px 0;color:#c2f37a;font-size:11px}
+.match-competition{margin:12px 0 8px;font-size:9px;letter-spacing:1px}
+.match-scoreboard{max-width:600px;padding:12px 5px 15px;gap:8px}
+.match-logo{width:57px;height:57px;padding:8px;border-radius:14px}
+.match-team>b{font-size:11px}
+.match-center{min-width:76px}
+.match-score{font-size:clamp(27px,7vw,36px)}
+.match-status{font-size:9px}
+.match-sheet .detail-tabs{position:sticky;top:52px;z-index:12;display:flex;gap:4px;margin:0 -2px;padding:7px 2px;border-top:1px solid #ffffff0a;border-bottom:1px solid #26394b;background:#07111df5;scrollbar-width:none}
+.match-sheet .detail-tabs::-webkit-scrollbar{display:none}
+.match-sheet .detail-tabs button{flex:0 0 auto;padding:9px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:#91a3b2;font-size:9px;font-weight:850;white-space:nowrap}
+.match-sheet .detail-tabs button.active{border-color:#b9ef6355;background:#1a302b;color:#c3f37b}
+#tabContent{padding:13px 1px 30px}
+#tabContent h3{margin:0 0 10px;font-size:15px}
+#tabContent p{font-size:11px;line-height:1.5}
+.fotmob-lineup-card{margin:10px 0;padding:10px;border:1px solid #26394b;border-radius:12px;background:#0e1b29}
+.fotmob-lineup-head{font-size:10px}
+.fotmob-pitch,.fotmob-pitch-players{min-height:320px}
+.fotmob-shirt{width:22px;height:22px}
+.venue-card,.possession-box,.ai-explanation,.player-boxscore-team{border:1px solid #26394b;border-radius:12px;background:#0e1b29;box-shadow:none}
+.venue-photo{max-height:180px}
+.stats-table{border:1px solid #26394b;border-radius:12px;background:#0e1b29}
+.stats-head{background:#172a3b;color:#9fb2c1}
+.stats-row{border-color:#26394b}
+body.light{background:#f0f4f7;color:#172635}
+body.light header,body.light .bottom-nav{background:#f7fafcf5}
+body.light .date-picker,body.light .sport-banner,body.light .league-accordion,body.light .match-sheet{background:#f3f6f9}
+body.light .game .team,body.light .game .score,body.light .league-accordion-name,body.light .match-team>b{color:#172635}
+body.light .match-sheet .detail-tabs{background:#f3f6f9}
+@media(max-width:390px){
+ main{padding:10px 9px calc(88px + env(safe-area-inset-bottom))}
+ .home-heading h1{font-size:20px}
+ .sport-banner{gap:3px;padding:3px}
+ .sport-tile{min-height:44px;gap:4px;padding:6px 1px}
+ .sport-tile span{font-size:15px}
+ .sport-tile b{font-size:7px}
+ .date-picker{padding:7px}
+ .day-chip{min-width:34px;min-height:45px}
+ .game{padding:9px 2px}
+ .game .team{font-size:10px}
+ .match-sheet{padding-inline:9px}
+ .match-nav{margin-inline:-9px;padding-inline:9px}
+ .match-logo{width:49px;height:49px}
+ .match-center{min-width:68px}
+ .match-sheet .detail-tabs button{padding:8px 9px}
+}
