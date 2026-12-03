@@ -202,8 +202,12 @@ async function load(){
    if(requestId!==loadSequence)return;
    if(requestedSport==="baseball")apiGames=(await loadMlbStatsApi()).map(g=>({...g,_sport:"baseball",_league:"mlb",_leagueName:"Major League Baseball"}));
    if(liveOnly)apiGames=apiGames.filter(g=>g.status?.type?.state==="in");
-   games=apiGames;
-   updateNetworkStatus();render();return;
+   if(apiGames.length){
+    games=apiGames;
+    updateNetworkStatus();render();return;
+   }
+   // Una respuesta válida pero vacía no debe bloquear el proveedor alternativo.
+   updateNetworkStatus("SportAPI no publicó partidos para esta fecha; consultando fuentes alternativas.");
   }catch(e){updateNetworkStatus("SportAPI no respondió ("+e.message+"). Se intentará el proveedor alternativo.");}
  }
  const sources=liveOnly?[...leagues.soccer.map(x=>({sp:"soccer",lg:x[0],path:"soccer/"+x[0],name:x[1]})),{sp:"baseball",lg:"mlb",path:"baseball/mlb",name:"Major League Baseball"},...leagues.basketball.map(x=>({sp:"basketball",lg:x[0],path:"basketball/"+x[0],name:x[1]}))]:(activeLeagueOnly?(leagues[requestedSport]||[]).filter(([lg])=>lg===$("#league").value):(leagues[requestedSport]||[])).map(([lg,name])=>({sp:requestedSport,lg,path:requestedSport==="baseball"?"baseball/mlb":requestedSport+"/"+lg,name}));
@@ -442,7 +446,7 @@ window.details=async i=>{
  const c=currentGame.competitions?.[0],cs=c?.competitors||[];
  const home=cs.find(x=>x.homeAway==="home")||cs[0]||{},away=cs.find(x=>x.homeAway==="away")||cs[1]||{};
  const teamBlock=(x,label)=>'<div class="match-team"><div class="match-logo">'+crest(x.team)+'</div><b>'+esc(x.team?.displayName||x.team?.name||label)+'</b></div>';
- $("#detail").innerHTML='<div class="match-competition">'+esc(currentGame.season?.name||$("#league").selectedOptions[0]?.textContent||"PARTIDO")+'</div><section class="match-scoreboard">'+teamBlock(home,"Local")+'<div class="match-center"><div class="match-score" id="matchScoreValue">'+esc(home.score??"–")+' <span>:</span> '+esc(away.score??"–")+'</div><div class="match-status" id="matchClock">'+esc(matchClock(currentGame))+'</div></div>'+teamBlock(away,"Visitante")+'</section><div class="detail-tabs">'+[["overview","Resumen"],["timeline","Minuto a minuto"],["lineups","Alineación"],["stats","Estadísticas"],["h2h","Enfrentamientos"],["prediction","Pronóstico IA"]].map((x,i)=>'<button class="'+(i===0?"active":"")+'" data-tab="'+x[0]+'">'+x[1]+'</button>').join("")+'</div><div id="tabContent" class="placeholder">Cargando información del encuentro…</div>';
+ $("#detail").innerHTML='<div class="match-competition">'+esc(currentGame.season?.name||$("#league").selectedOptions[0]?.textContent||"PARTIDO")+'</div><section class="match-scoreboard">'+teamBlock(home,"Local")+'<div class="match-center"><div class="match-score" id="matchScoreValue">'+esc(home.score??"–")+' <span>:</span> '+esc(away.score??"–")+'</div><div class="match-status" id="matchClock">'+esc(matchClock(currentGame))+'</div></div>'+teamBlock(away,"Visitante")+'</section><div class="detail-tabs">'+[const sportTabs=currentGame._sport==="basketball"?[["overview","Resumen"],["timeline","Jugada a jugada"],["lineups","Jugadores"],["stats","Estadísticas"],["h2h","Enfrentamientos"]]:currentGame._sport==="baseball"?[["overview","Resumen"],["timeline","Jugadas"],["lineups","Bateo y lanzadores"],["stats","Estadísticas"],["venue","Estadio"]]:[["overview","Resumen"],["timeline","Minuto a minuto"],["lineups","Alineaciones"],["stats","Estadísticas"],["h2h","Enfrentamientos"]]).map((x,i)=>'<button class="'+(i===0?"active":"")+'" data-tab="'+x[0]+'">'+x[1]+'</button>').join("")+'</div><div id="tabContent" class="placeholder">Cargando información del encuentro…</div>';/div><div id="tabContent" class="placeholder">Cargando información del encuentro…</div>';
  $("#modal").classList.remove("hidden");document.body.style.overflow="hidden";await loadSummary();showTab("overview")
 };
 async function loadSummary(force=false){
