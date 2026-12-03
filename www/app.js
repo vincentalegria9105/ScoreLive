@@ -456,9 +456,9 @@ function render(){
  const byLeague=new Map();
  (activeLeagueOnly?(leagues[sport]||[]).filter(([id])=>id===$("#league").value):(leagues[sport]||[])).forEach(([id,name])=>byLeague.set(id,{id,name,games:[]}));
  games.forEach(g=>{const sp=g._sport||sport;if(sp!==sport&&!liveOnly)return;const id=g._league||$("#league").value;if(activeLeagueOnly&&!liveOnly&&id!==$("#league").value)return;let group=byLeague.get(id);if(!group){group={id,name:g._leagueName||g.season?.name||id,games:[]};byLeague.set(id,group)}group.games.push(g)});
- if(!games.length&&!sportApiKey&&!liveOnly){box.innerHTML='<div class="empty">Para cargar el calendario completo de fútbol, NBA y Euroliga, conecta la API gratuita de SportAPI desde Configuración. <button type="button" onclick="showPage(\'settingsPage\')">Configurar proveedor</button></div>';return;}
+ if(!games.length){const dateLabel=new Date(selectedDate).toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"});box.innerHTML='<section class="empty-state"><div class="empty-state-icon">◷</div><p class="eyebrow">SIN ENCUENTROS PARA ESTA FECHA</p><h3>Hoy el marcador está en calma</h3><p>No encontramos partidos publicados para '+esc(dateLabel)+'. Prueba otra fecha o actualiza los resultados.</p><button type="button" class="empty-state-action" onclick="load()">↻ Actualizar partidos</button></section>';return;}
  const groups=[...byLeague.values()];
- if(!groups.length){box.innerHTML='<div class="empty">No hay ligas disponibles.</div>';return}
+ if(!groups.length){box.innerHTML='<div class="empty-state"><h3>No hay ligas disponibles</h3><p>Vuelve a intentarlo en unos instantes.</p><button class="empty-state-action" onclick="load()">Actualizar</button></div>';return}
  box.innerHTML=groups.map(group=>{
   const sorted=group.games.slice().sort((a,b)=>{const fav=g=>((g.competitions?.[0]?.competitors)||[]).some(t=>isFav(t.team,g._sport||sport,g._league||group.id));return Number(fav(b))-Number(fav(a))||new Date(a.date||0)-new Date(b.date||0)});
   const cards=sorted.length?sorted.map(g=>{
