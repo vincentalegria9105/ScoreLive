@@ -127,7 +127,10 @@ function sportApiNormalizeName(v){return String(v||"").normalize("NFD").replace(
 function sportApiLeagueMatches(appId,appName,apiLeague){
  const a=sportApiNormalizeName(appName),b=sportApiNormalizeName(apiLeague?.name);
  if(!a||!b)return false;
- if(a===b||a.includes(b)||b.includes(a))return true;
+ const prefix=String(appId||"").split(".")[0],geoMap={eng:"GB-ENG",esp:"ES",ger:"DE",ita:"IT",fra:"FR",ned:"NL",por:"PT",bel:"BE",tur:"TR",sco:"GB-SCT",ksa:"SA",arg:"AR",mex:"MX",usa:"US",jpn:"JP",bra:"BR"};
+ const expected=geoMap[prefix],actual=String(apiLeague?.geo||apiLeague?.country||"").toUpperCase();
+ const geoOk=!expected||!actual||actual.includes(expected);
+ if((a===b||a.includes(b)||b.includes(a))&&geoOk)return true;
  const aliases={
   "eng.1":["premierleague"],"eng.2":["championship"],"eng.3":["leagueone"],"eng.4":["leaguetwo"],
   "esp.1":["laliga","laligaprimera"],"esp.2":["laliga2","laligasegunda"],
@@ -138,9 +141,9 @@ function sportApiLeagueMatches(appId,appName,apiLeague){
   "tur.1":["superlig"],"sco.1":["scottishpremiership"],"uefa.champions":["uefachampionsleague","championsleague"],
   "uefa.europa":["uefaeuropaleague","europaleague"],"uefa.europa.conf":["uefaeuropaconferenceleague","conferenceleague"],
   "ksa.1":["saudiproleague"],"afc.champions":["afcchampionsleague"],"bra.1":["brasileiraoseriea","seriea"],"bra.2":["brasileiraoserieb","serieb"],
-  "arg.1":["argentinaprimera","primeraDivision"],"arg.2":["primeranacional"],"mex.2":["ligadeexpansionmx"],"usa.usl.1":["uslchampionship"],"jpn.2":["j2league"]
+  "arg.1":["argentinaprimera","primeradivision"],"arg.2":["primeranacional"],"mex.2":["ligadeexpansionmx"],"usa.usl.1":["uslchampionship"],"jpn.2":["j2league"]
  };
- return (aliases[appId]||[]).includes(b);
+ return geoOk&&(aliases[appId]||[]).includes(b);
 }
 function sportApiStatus(status,live,minute){
  const s=String(status||"").toUpperCase(),finished=["FT","AET","PENS","AOT","AP","FINAL","FINISHED"].includes(s),playing=!!live||["LIVE","1H","2H","HT","ET","BT","P","Q1","Q2","Q3","Q4","H1","H2","OT","P1","P2","P3"].includes(s);
@@ -398,6 +401,7 @@ function render(){
  const byLeague=new Map();
  (activeLeagueOnly?(leagues[sport]||[]).filter(([id])=>id===$("#league").value):(leagues[sport]||[])).forEach(([id,name])=>byLeague.set(id,{id,name,games:[]}));
  games.forEach(g=>{const sp=g._sport||sport;if(sp!==sport&&!liveOnly)return;const id=g._league||$("#league").value;if(activeLeagueOnly&&id!==$("#league").value)return;let group=byLeague.get(id);if(!group){group={id,name:g._leagueName||g.season?.name||id,games:[]};byLeague.set(id,group)}group.games.push(g)});
+ if(!games.length&&!sportApiKey){box.innerHTML='<div class="empty">Para cargar el calendario completo de fútbol, NBA y Euroliga, conecta la API gratuita de SportAPI desde Configuración. <button type="button" onclick="showPage(\'settingsPage\')">Configurar proveedor</button></div>';return;}
  const groups=[...byLeague.values()];
  if(!groups.length){box.innerHTML='<div class="empty">No hay ligas disponibles.</div>';return}
  box.innerHTML=groups.map(group=>{
