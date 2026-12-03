@@ -209,9 +209,9 @@ async function load(){
    if(apiGames.length){
     sportApiGames=apiGames;
     updateNetworkStatus();
+   }else{
+    updateNetworkStatus("SportAPI no publicó partidos para esta fecha; consultando fuentes alternativas.");
    }
-   // Una respuesta válida pero vacía no debe bloquear el proveedor alternativo.
-   updateNetworkStatus("SportAPI no publicó partidos para esta fecha; consultando fuentes alternativas.");
   }catch(e){updateNetworkStatus("SportAPI no respondió ("+e.message+"). Se intentará el proveedor alternativo.");}
  }
  const sources=liveOnly?[...leagues.soccer.map(x=>({sp:"soccer",lg:x[0],path:"soccer/"+x[0],name:x[1]})),{sp:"baseball",lg:"mlb",path:"baseball/mlb",name:"Major League Baseball"},...leagues.basketball.map(x=>({sp:"basketball",lg:x[0],path:"basketball/"+x[0],name:x[1]}))]:(activeLeagueOnly?(leagues[requestedSport]||[]).filter(([lg])=>lg===$("#league").value):(leagues[requestedSport]||[])).map(([lg,name])=>({sp:requestedSport,lg,path:requestedSport==="baseball"?"baseball/mlb":requestedSport+"/"+lg,name}));
@@ -241,7 +241,7 @@ async function load(){
  if(liveOnly)result=result.filter(isGameLive);
  if(favorites.length){try{const favs=await loadFavoriteFixtures(),ids=new Set(result.map(g=>String(g.id)));result.push(...favs.filter(g=>(liveOnly?isGameLive(g):true)&&!ids.has(String(g.id))))}catch(e){}}
  if(requestId!==loadSequence)return;
- const unique=new Set();result=result.filter(g=>{const id=String(g.id);if(unique.has(id))return false;unique.add(id);return true});
+ const unique=new Set();result=result.filter(g=>{const id=[g._sport||requestedSport,g._league||"",String(g.id)].join("|");if(unique.has(id))return false;unique.add(id);return true});
  result.sort((a,b)=>new Date(a.date||a.competitions?.[0]?.date||0)-new Date(b.date||b.competitions?.[0]?.date||0));
  games=result;
  if(currentGame){const fresh=games.find(g=>String(g.id)===String(currentGame.id));if(fresh){currentGame=fresh;const cs=fresh.competitions?.[0]?.competitors||[],h=cs.find(x=>x.homeAway==="home")||cs[0]||{},a=cs.find(x=>x.homeAway==="away")||cs[1]||{},sv=$("#matchScoreValue"),cl=$("#matchClock");if(sv)sv.innerHTML=esc(h.score??"–")+' <span>:</span> '+esc(a.score??"–");if(cl)cl.textContent=matchClock(fresh)}}
@@ -462,7 +462,7 @@ function render(){
  }).join("");
 }
 function toggleGameFav(i){const g=games[i];(g.competitions?.[0]?.competitors||[]).forEach(t=>toggleFav(t.team,g._sport||sport,g._league||$("#league").value))}
-function isGameLive(g){const t=g?.status?.type||{},raw=[t.state,t.name,t.shortDetail,t.detail,t.description,g?.status?.displayClock].filter(Boolean).join(" ").toLowerCase();return !t.completed&&(t.state==="in"||/in progress|live|en juego|en directo|en vivo|half time|top of|bottom of/.test(raw));}
+function isGameLive(g){const t=g?.status?.type||{},state=String(t.state||"").toLowerCase(),raw=[state,t.name,t.shortDetail,t.detail,t.description,g?.status?.displayClock,g?.status?.period].filter(Boolean).join(" ").toLowerCase();return !t.completed&&state!=="post"&&(/^(in|live|playing)$/.test(state)||/in progress|live|en juego|en directo|en vivo|half ?time|halftime|1st half|2nd half|first half|second half|q[1-4]|[1-4](st|nd|rd|th) quarter|quarter [1-4]|overtime|extra time|top of|bottom of|top [1-9]|bottom [1-9]|inning [1-9]/.test(raw));}
 function spanishStatus(value){let s=String(value||"Por confirmar");const map=[[/In Progress/gi,"En juego"],[/Scheduled/gi,"Programado"],[/Final/gi,"Finalizado"],[/Half Time/gi,"Descanso"],[/1st Half/gi,"1.ª parte"],[/2nd Half/gi,"2.ª parte"],[/1st Qtr/gi,"1.er cuarto"],[/2nd Qtr/gi,"2.º cuarto"],[/3rd Qtr/gi,"3.er cuarto"],[/4th Qtr/gi,"4.º cuarto"],[/End of Period/gi,"Fin del período"],[/Top/gi,"Alta"],[/Bottom/gi,"Baja"],[/Inning/gi,"Entrada"],[/Overtime/gi,"Prórroga"],[/Delayed/gi,"Aplazado"],[/Postponed/gi,"Pospuesto"],[/Live/gi,"En vivo"]];map.forEach(([re,v])=>s=s.replace(re,v));return s.replace(/\s+-\s+/g," · ").replace(/\s{2,}/g," ").trim()}
 function teamNames(){const c=currentGame?.competitions?.[0];return (c?.competitors||[]).map(x=>x.team?.displayName||x.team?.name||"Equipo")}
 function matchClock(g){
