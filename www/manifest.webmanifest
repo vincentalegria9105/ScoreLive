@@ -1,10 +1,10 @@
 {
-  "name": "LiveScore",
-  "short_name": "LiveScore",
+  "name": "ScoreLive",
+  "short_name": "ScoreLive",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#7CFC00",
+  "theme_color": "#7CFC00",
   "description": "Marcadores deportivos en directo",
   "icons": [
     {
