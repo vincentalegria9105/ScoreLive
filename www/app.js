@@ -126,7 +126,7 @@ async function pitchApiRequest(path,cacheSeconds=60){
  if(!r.ok||json.error)throw Error(json.error?.message||json.error||("PitchAPI "+r.status));
  const data=json.data??json;pitchMatchCache[path]={time:Date.now(),data};return data;
 }
-function pitchName(v){return String(typeof v==="string"?v:(v?.name||v?.display_name||v?.displayName||"")).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+function pitchName(v){return String(typeof v==="string"?v:(v?.name||v?.display_name||v?.displayName||"")).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
 function pitchTeams(m){return {home:pitchName(m.home_team||m.home||m.teams?.home),away:pitchName(m.away_team||m.away||m.teams?.away)}}
 function pitchArray(v,...keys){for(const k of keys)if(Array.isArray(v?.[k]))return v[k];return Array.isArray(v)?v:[]}
 function matchPitchFixture(game){
