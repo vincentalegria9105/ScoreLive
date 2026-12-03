@@ -490,3 +490,42 @@ body.light .baseball-diamond-card{background:#fff;border-color:#d9e2e9}
 .fotmob-player-photo{width:31px;height:31px;display:block;object-fit:cover;border:1px solid #d7e6e1;border-radius:50%;background:#203548;box-shadow:0 2px 6px #0008}
 .fotmob-player .player-rating{padding:1px 4px;border-radius:5px;background:#b9ef63;color:#142215;font-size:8px;font-weight:950;text-shadow:none}
 .fotmob-bench .fotmob-player-photo{width:25px;height:25px}
+
+
+/* Alineación táctica compacta: ambos equipos en un solo campo */
+.tactical-card{padding:10px;border:1px solid #26394b;border-radius:14px;background:#0e1b29}
+.tactical-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:10px}
+.tactical-head>div{display:grid;gap:3px;min-width:0}
+.tactical-head>div:last-child{text-align:right}
+.tactical-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f1f6f8;font-size:10px}
+.tactical-head small,.tactical-head>span{color:#a1b1be;font-size:8px;font-weight:800}
+.tactical-pitch{min-height:560px;display:grid;grid-template-rows:1fr 1fr;border:1px solid #a9d5a9;border-radius:12px;background:repeating-linear-gradient(0deg,#17643b 0 42px,#1b7043 42px 84px)}
+.tactical-pitch .fotmob-pitch-lines>i{width:74px;height:74px}
+.tactical-pitch .fotmob-pitch-lines>b{height:12%;top:0}
+.tactical-pitch .fotmob-pitch-lines>em{height:12%;bottom:0}
+.tactical-half{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:space-evenly;align-items:stretch;gap:5px;padding:8px 3px}
+.away-half{border-bottom:1px solid #ffffff8a}
+.home-half{border-top:1px solid #ffffff35}
+.tactical-half .fotmob-line{display:grid;grid-template-columns:repeat(var(--players-in-row,4),minmax(0,1fr));justify-items:center;align-items:start;gap:2px}
+.tactical-half .fotmob-player{width:100%;max-width:none;flex:initial;gap:3px}
+.tactical-half .fotmob-player>b{max-width:100%;font-size:7px;line-height:1.05}
+.tactical-half .fotmob-player>small{font-size:6px}
+.tactical-half .fotmob-player-photo{width:29px;height:29px}
+.tactical-coaches{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;color:#9aabba;font-size:8px;font-weight:750}
+.tactical-coaches span:last-child{text-align:right}
+.tactical-bench{margin-top:12px;padding:10px;border:1px solid #26394b;border-radius:12px;background:#101f2e}
+.tactical-bench h4{margin:0 0 9px;color:#c3f37b;font-size:9px;letter-spacing:.7px}
+.unavailable-players p{margin:6px 0;color:#d6e1e8;font-size:10px}
+.prediction-legend>div{background:#0e1b29;border-color:#26394b}
+.ai-prediction .prediction-donut{width:204px;height:204px}
+.ai-prediction .donut-hole{width:122px;height:122px;background:#07111d}
+body.light .tactical-card,body.light .tactical-bench{background:#fff;border-color:#d8e1e8}
+body.light .tactical-head b,body.light .unavailable-players p{color:#172635}
+body.light .prediction-legend>div{background:#fff;border-color:#d8e1e8}
+body.light .ai-prediction .donut-hole{background:#f3f6f9}
+@media(max-width:390px){
+ .tactical-pitch{min-height:510px}
+ .tactical-half .fotmob-player-photo{width:25px;height:25px}
+ .tactical-half .fotmob-player>b{font-size:6px}
+ .tactical-coaches{font-size:7px}
+}
