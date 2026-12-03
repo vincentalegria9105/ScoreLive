@@ -579,3 +579,24 @@ body.light .country-count{background:#edf2f6;color:#536474}
 body.light .country-leagues{border-color:#e1e7ed}
 body.light .country-leagues .hub-league-row{border-color:#e1e7ed}
 @media(max-width:390px){.country-accordion>summary{min-height:45px;padding:9px}.country-accordion>summary b{font-size:11px}.country-leagues{padding-inline:6px}}
+
+/* Resumen: gráfico de inercia y comparativa tipo FotMob */
+.momentum-card,.match-comparison{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
+.momentum-title{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;color:var(--text);font-size:15px}
+.momentum-title span{font-size:8px;font-weight:850;letter-spacing:.7px;color:var(--accent)}
+.momentum-chart{display:block;width:100%;height:auto;max-height:190px;color:var(--muted);overflow:visible}
+.momentum-axis{display:flex;justify-content:space-between;margin-top:-2px;padding:0 3px;color:var(--text);font-size:10px;font-weight:800}
+.momentum-empty{display:grid;gap:7px;min-height:105px;place-content:center;text-align:center;color:var(--muted);font-size:11px;line-height:1.45}
+.momentum-empty small{max-width:280px;font-size:9px}
+.match-comparison h3{margin:0 0 14px!important;text-align:center}
+.comparison-teams{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px;color:var(--muted);font-size:9px;font-weight:750}
+.comparison-teams span{max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.comparison-metric{padding:10px 0;border-top:1px solid var(--line)}
+.comparison-values{display:grid;grid-template-columns:54px minmax(0,1fr) 54px;align-items:center;gap:8px;font-size:12px}
+.comparison-values b:first-child{text-align:left}
+.comparison-values b:last-child{text-align:right}
+.comparison-values span{text-align:center;color:var(--text);font-size:11px}
+.comparison-track{height:7px;margin-top:9px;border-radius:99px;background:#fff;overflow:hidden}
+.comparison-track i{display:block;height:100%;background:#0967c8;border-radius:99px 0 0 99px}
+body.light .momentum-card,body.light .match-comparison{background:#fff}
+@media(max-width:390px){.momentum-card,.match-comparison{padding:11px}.comparison-values{grid-template-columns:43px minmax(0,1fr) 43px;gap:5px;font-size:11px}.comparison-values span{font-size:10px}}
