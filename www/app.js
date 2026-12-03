@@ -122,7 +122,7 @@ async function sportApiRequest(path,cacheSeconds=90){
   sportApiCache[path]={time:Date.now(),data};return data;
  }finally{clearTimeout(timer)}
 }
-function sportApiNormalizeName(v){return String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+function sportApiNormalizeName(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
 function sportApiLeagueMatches(appId,appName,apiLeague){
  const a=sportApiNormalizeName(appName),b=sportApiNormalizeName(apiLeague?.name);
  if(!a||!b)return false;
@@ -322,7 +322,7 @@ async function loadFavoriteCatalog(force=false){
  if(sportApiKey){
   try{
    const apiTeams=await loadSportApiFavoriteCatalog();
-   if(apiTeams.length){favoriteCatalog=apiTeams;renderFavoriteCatalog();renderHomeTeams();renderFavoriteLeagueDirectory();return;}
+   if(apiTeams.length){favoriteCatalog=apiTeams;renderFavoriteCatalog();renderHomeTeams();renderFavoriteLeagueDirectory();favoriteCatalogLoading=false;return;}
   }catch(e){if(box)box.innerHTML='<p class="empty">SportAPI no pudo cargar el catálogo. Comprueba la clave y vuelve a intentarlo.</p>';}
  }
  const all=Object.entries(leagues).flatMap(([sp,arr])=>arr.map(([lg,name])=>({sp,lg,name})));
