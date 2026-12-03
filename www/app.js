@@ -121,7 +121,7 @@ const PITCH_PROXY_URL="https://scorelive.theguardians035019.workers.dev";
 let pitchFixtureIndex=[],pitchMatchCache={};
 async function pitchApiRequest(path,cacheSeconds=60){
  const cached=pitchMatchCache[path];if(cached&&Date.now()-cached.time<cacheSeconds*1000)return cached.data;
- const r=await fetchWithTimeout(PITCH_PROXY_URL.replace(/\\/$/,"")+path,{headers:{Accept:"application/json"}},12000);
+ const r=await fetchWithTimeout(PITCH_PROXY_URL.replace(/\/$/,"")+path,{headers:{Accept:"application/json"}},12000);
  const json=await r.json().catch(()=>({}));
  if(!r.ok||json.error)throw Error(json.error?.message||json.error||("PitchAPI "+r.status));
  const data=json.data??json;pitchMatchCache[path]={time:Date.now(),data};return data;
