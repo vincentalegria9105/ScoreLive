@@ -278,7 +278,7 @@ function teamLogo(t){return t?.logo||t?.logos?.[0]?.href||t?.logos?.[0]?.url||""
 function crest(t){const logo=teamLogo(t);return logo?'<img class="crest-img" src="'+esc(logo)+'" alt="'+esc(t?.displayName||t?.name||"Escudo")+'" loading="lazy" onerror="this.outerHTML=\'<span class=crest-fallback>'+esc((t?.abbreviation||t?.shortDisplayName||"EQ").slice(0,3))+'</span>\'">':'<span class="crest-fallback">'+esc((t?.abbreviation||t?.shortDisplayName||"EQ").slice(0,3))+'</span>'}
 function favoriteKey(t,sp,lg){return [sp,lg,String(t?.id||t?.displayName||t?.name||"")].join("|")}
 function isFav(t,sp,lg){return favorites.includes(favoriteKey(t,sp,lg))}
-function toggleFav(t,sp,lg){const k=favoriteKey(t,sp,lg);favorites=favorites.includes(k)?favorites.filter(x=>x!==k):favorites.concat(k);localStorage.setItem("sl-favorites",JSON.stringify(favorites));render();renderFavoriteCatalog()}
+function toggleFav(t,sp,lg){const k=favoriteKey(t,sp,lg);favorites=favorites.includes(k)?favorites.filter(x=>x!==k):favorites.concat(k);localStorage.setItem("sl-favorites",JSON.stringify(favorites));render();renderFavoriteCatalog();renderHomeTeams()}
 function showPage(p){$("#homePage").classList.toggle("hidden",p!=="home");$("#favoritesPage").classList.toggle("hidden",p!=="favorites");$("#settingsPage")?.classList.toggle("hidden",p!=="settingsPage");document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===p));if(p==="favorites")loadFavoriteCatalog();}
 function collectTeamObjects(data) {
  const found=[],seen=new Set();
@@ -369,7 +369,8 @@ function renderHomeTeams(){
  const favBox=$("#homeFavoriteTeams");
  if(favBox){
   const chosen=favoriteCatalog.filter(x=>isFav(x.team,x.sp,x.lg));
-  favBox.innerHTML=chosen.length?chosen.map(x=>'<button class="home-team favorite-home-team" data-team-key="'+esc(favoriteKey(x.team,x.sp,x.lg))+'">'+crest(x.team)+'<span>'+esc(x.team.displayName||x.team.name||"Equipo")+'<small>'+esc(leagueFlag(x.lg)+' '+x.league)+'</small></span><strong>★</strong></button>').join(""):'<p class="empty">Selecciona tus equipos favoritos para verlos aquí, siempre arriba.</p>';
+  const favSection=favBox.closest(".home-favorites");if(favSection)favSection.classList.toggle("hidden",chosen.length===0);
+  favBox.innerHTML=chosen.map(x=>'<button class="home-team favorite-home-team" data-team-key="'+esc(favoriteKey(x.team,x.sp,x.lg))+'">'+crest(x.team)+'<span>'+esc(x.team.displayName||x.team.name||"Equipo")+'<small>'+esc(leagueFlag(x.lg)+' '+x.league)+'</small></span><strong>★</strong></button>').join("");
   favBox.querySelectorAll("[data-team-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.teamKey;favorites=favorites.filter(v=>v!==k);localStorage.setItem("sl-favorites",JSON.stringify(favorites));renderHomeTeams();renderFavoriteCatalog();});
  }
  const box=$("#homeLeagueDirectory");if(!box)return;
