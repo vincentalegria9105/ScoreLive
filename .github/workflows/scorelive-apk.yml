@@ -25,6 +25,10 @@ jobs:
         run: npm install
       - name: Check JavaScript syntax
         run: node --check www/app.js
+      - name: Verify permanent app branding
+        run: |
+          grep -q '>ScoreLive</text>' www/icon.svg
+          ! grep -q '>LiveScore</text>' www/icon.svg
       - name: Add Android platform
         run: npx cap add android
       - name: Generate launcher icon assets
@@ -34,16 +38,22 @@ jobs:
           npx capacitor-assets generate --android
       - name: Sync Capacitor
         run: npx cap sync android
-      - name: Verify launcher icons
-        run: find android/app/src/main/res -path '*mipmap*' -name 'ic_launcher.png' -size +0c | grep -q .
       - name: Install Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
       - name: Build debug APK
         run: gradle -p android assembleDebug
-      - name: Verify APK
-        run: test -s android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Verify APK, launcher icon and app label
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | tee /tmp/scorelive-badging.txt
+          grep -q "application-label:'ScoreLive'" /tmp/scorelive-badging.txt
+          unzip -l "$APK" | grep -q 'mipmap-xxxhdpi-v4/ic_launcher.png'
+          unzip -t "$APK"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
