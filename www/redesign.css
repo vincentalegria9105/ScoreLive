@@ -113,3 +113,54 @@ body.light .league-accordion-count{background:var(--panel2)}
 
 .hero h1{font-size:clamp(22px,6vw,29px)}
 .hero .muted{font-size:11px}
+
+
+/* Five-tab FotMob-inspired navigation, in ScoreLive identity */
+.bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr));min-height:62px;padding:5px 4px max(5px,env(safe-area-inset-bottom))}
+.bottom-nav button{min-width:0;gap:3px;color:var(--muted);font-size:9px}
+.bottom-nav button span{font-size:19px;line-height:1.1}
+.bottom-nav button b{font-size:8px;white-space:nowrap}
+.bottom-nav button.active{color:var(--accent)}
+.hub-page{max-width:820px;min-height:calc(100dvh - 130px);margin:0 auto;padding:24px 14px 100px}
+.hub-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.hub-heading h1{margin:0;font-size:25px;letter-spacing:-.6px}
+.hub-heading p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.hub-heading>button{background:transparent;color:var(--accent);font-weight:800}
+.hub-search{display:flex;align-items:center;gap:10px;padding:0 14px;height:48px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
+.hub-search span{font-size:23px;color:var(--muted)}
+.hub-search input{width:100%;padding:0;border:0;background:transparent;outline:0}
+.hub-following,.hub-sport-group{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.hub-section-title{display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px}
+.hub-section-title span{color:var(--muted)}
+.hub-sport-group h3{margin:0 0 10px;font-size:13px}
+.hub-league-row{display:flex;align-items:center;gap:10px;min-height:46px;border-bottom:1px solid var(--line)}
+.hub-league-row:last-child{border-bottom:0}
+.hub-league-open{flex:1;display:flex;align-items:center;gap:12px;min-width:0;text-align:left;background:transparent;color:var(--text);font-size:13px}
+.hub-league-icon{width:28px;flex:0 0 28px;text-align:center;font-size:19px}
+.hub-follow-toggle{width:30px;height:30px;border-radius:50%;background:var(--panel2);color:var(--muted);font-size:16px}
+.hub-follow-toggle.selected{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel2))}
+.hub-empty{color:var(--muted);font-size:12px}
+.following-heading{padding:20px 2px 10px}
+.following-tabs{display:flex;gap:22px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.following-tabs button{padding:10px 2px;background:transparent;color:var(--muted);font-weight:800;border-bottom:3px solid transparent}
+.following-tabs button.active{color:var(--text);border-color:var(--accent)}
+.favorites-page{max-width:820px;margin:0 auto;padding:12px 14px 100px}
+.favorites-page .favorite-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.favorites-page .favorite-team{min-height:150px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:14px;border-radius:17px;background:var(--panel2);border:1px solid var(--line);text-align:left}
+.favorites-page .favorite-team>span{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.favorites-page .favorite-team .crest-img,.favorites-page .favorite-team .crest-fallback{width:42px;height:42px;object-fit:contain;font-size:13px}
+.favorites-page .favorite-team b{font-size:13px}
+.favorites-page .favorite-team small{font-size:10px;color:var(--muted)}
+.favorites-page .favorite-team>strong{align-self:flex-end;color:var(--accent);font-size:20px}
+.news-feed{display:grid;gap:12px}
+.news-card{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.news-card img{width:100%;max-height:190px;object-fit:cover}
+.news-card>div{padding:13px}
+.news-card small{color:var(--muted);font-size:10px}
+.news-card h3{margin:6px 0;font-size:15px}
+.news-card p{margin:0 0 10px;color:var(--muted);font-size:12px;line-height:1.5}
+.news-card a{color:var(--accent);font-size:11px;font-weight:800;text-decoration:none}
+.hero{padding:2px 2px 10px;gap:10px}
+.hero h1{font-size:clamp(22px,6vw,29px)}
+.hero .muted{font-size:11px}
+@media(max-width:390px){.hub-page{padding-inline:11px}.favorites-page{padding-inline:11px}.favorites-page .favorite-team{min-height:138px;padding:11px}}
