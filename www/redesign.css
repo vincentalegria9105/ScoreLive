@@ -557,3 +557,25 @@ body.light .ai-prediction .donut-hole{background:#f3f6f9}
 body.light .unavailable-player{background:#f0f4f7}
 body.light .unavailable-player b{color:#172635}
 @media(max-width:390px){.tactical-pitch{min-height:540px}.tactical-half .fotmob-player-photo{width:27px;height:27px}.tactical-half .fotmob-player>b{font-size:7px}.unavailable-players{gap:8px 5px}.unavailable-player{gap:5px;padding:4px}.unavailable-player>img,.unavailable-initial{width:32px;height:32px;flex-basis:32px}}
+
+
+/* Directorio de competiciones agrupado por país */
+.country-accordion{margin:8px 0;border:1px solid #26394b;border-radius:12px;overflow:hidden;background:#0e1b29}
+.country-accordion>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;cursor:pointer;list-style:none;color:#e8f0f5}
+.country-accordion>summary::-webkit-details-marker{display:none}
+.country-accordion>summary b{flex:1;font-size:12px}
+.country-flag{width:25px;text-align:center;font-size:17px}
+.country-count{min-width:23px;padding:4px 6px;border-radius:7px;background:#1b2d3d;color:#a9bac7;text-align:center;font-size:9px;font-weight:850}
+.country-chevron{width:20px;color:#b9ef63;text-align:center;font-size:17px;font-weight:900}
+.country-accordion[open] .country-chevron{font-size:0}
+.country-accordion[open] .country-chevron:after{content:"−";font-size:17px}
+.country-leagues{padding:0 9px 7px;border-top:1px solid #26394b}
+.country-leagues .hub-league-row{margin:0;border-bottom:1px solid #26394b}
+.country-leagues .hub-league-row:last-child{border-bottom:0}
+.country-leagues .hub-league-open{padding-left:8px}
+body.light .country-accordion{background:#fff;border-color:#d8e1e8}
+body.light .country-accordion>summary{color:#172635}
+body.light .country-count{background:#edf2f6;color:#536474}
+body.light .country-leagues{border-color:#e1e7ed}
+body.light .country-leagues .hub-league-row{border-color:#e1e7ed}
+@media(max-width:390px){.country-accordion>summary{min-height:45px;padding:9px}.country-accordion>summary b{font-size:11px}.country-leagues{padding-inline:6px}}
