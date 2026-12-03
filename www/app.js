@@ -461,7 +461,7 @@ function render(){
  }).join("");
 }
 function toggleGameFav(i){const g=games[i];(g.competitions?.[0]?.competitors||[]).forEach(t=>toggleFav(t.team,g._sport||sport,g._league||$("#league").value))}
-function isGameLive(g){const t=g?.status?.type||{},raw=[t.state,t.name,t.shortDetail,t.detail,t.description,g?.status?.displayClock].filter(Boolean).join(" ").toLowerCase();return !t.completed&&(t.state==="in"||/in progress|live|en juego|en directo|en vivo|1st half|2nd half|half time|quarter|inning|period|top of|bottom of/.test(raw));}
+function isGameLive(g){const t=g?.status?.type||{},raw=[t.state,t.name,t.shortDetail,t.detail,t.description,g?.status?.displayClock].filter(Boolean).join(" ").toLowerCase();return !t.completed&&(t.state==="in"||/in progress|live|en juego|en directo|en vivo|half time|top of|bottom of/.test(raw));}
 function spanishStatus(value){let s=String(value||"Por confirmar");const map=[[/In Progress/gi,"En juego"],[/Scheduled/gi,"Programado"],[/Final/gi,"Finalizado"],[/Half Time/gi,"Descanso"],[/1st Half/gi,"1.ª parte"],[/2nd Half/gi,"2.ª parte"],[/1st Qtr/gi,"1.er cuarto"],[/2nd Qtr/gi,"2.º cuarto"],[/3rd Qtr/gi,"3.er cuarto"],[/4th Qtr/gi,"4.º cuarto"],[/End of Period/gi,"Fin del período"],[/Top/gi,"Alta"],[/Bottom/gi,"Baja"],[/Inning/gi,"Entrada"],[/Overtime/gi,"Prórroga"],[/Delayed/gi,"Aplazado"],[/Postponed/gi,"Pospuesto"],[/Live/gi,"En vivo"]];map.forEach(([re,v])=>s=s.replace(re,v));return s.replace(/\s+-\s+/g," · ").replace(/\s{2,}/g," ").trim()}
 function teamNames(){const c=currentGame?.competitions?.[0];return (c?.competitors||[]).map(x=>x.team?.displayName||x.team?.name||"Equipo")}
 function matchClock(g){
@@ -1294,7 +1294,7 @@ function renderRoster(groups,names){
   const player=p=>{const athlete=p.athlete||p,photo=athlete.headshot?.href||p.headshot?.href||athlete.images?.[0]?.href||"",rating=p.rating?.displayValue||p.rating?.value||athlete.rating?.displayValue||athlete.rating?.value||"",number=p.jersey||athlete.jersey||p.uniformNumber||"",avatar=photo?'<img class="fotmob-player-photo" src="'+esc(photo)+'" alt="" loading="lazy">':'<span class="fotmob-shirt">'+esc(number)+'</span>';return '<div class="fotmob-player">'+avatar+'<b>'+esc(athlete.displayName||p.displayName||p.fullName||p.name||"Jugador")+'</b>'+(rating?'<small class="player-rating">'+esc(rating)+'</small>':'')+(pos(p)?'<small>'+esc(pos(p))+'</small>':'')+'</div>'};
   const formation=group.formation||group.formationText||group.displayFormation||"";
   const coach=group.coach?.displayName||group.coach?.fullName||group.coaches?.[0]?.athlete?.displayName||"No publicado";
-  const injuries=[...(group.injuries||group.injuredPlayers||[]),...(group.suspendedPlayers||group.suspensions||[])].filter(Boolean);
+  const injuries=[...(Array.isArray(group.injuries)?group.injuries:[]),...(Array.isArray(group.injuredPlayers)?group.injuredPlayers:[]),...(Array.isArray(group.suspendedPlayers)?group.suspendedPlayers:[]),...(Array.isArray(group.suspensions)?group.suspensions:[])].filter(Boolean);
   return {name,first,bench,ranked,formation,coach,injuries,player};
  };
  const h=build(home,0),a=build(away,1);
