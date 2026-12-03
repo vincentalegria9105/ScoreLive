@@ -284,3 +284,52 @@ body.light .league-flag{background:#eaf0f6}
 .league-accordion-matches{padding:0 9px 10px;border-top:1px solid var(--line)}
 .league-accordion-matches .game{margin-top:9px}
 .league-no-games{padding:14px 5px;color:var(--muted);font-size:12px}
+
+
+/* Directorio de ligas y catálogo de favoritos */
+.home-league-directory,.favorite-league-directory{display:grid;gap:16px;margin:12px 0 20px}
+.league-sport-group,.favorite-sport-group{padding:13px;background:var(--panel);border:1px solid var(--line);border-radius:15px}
+.league-sport-group h3,.favorite-sport-group h3{margin:0 0 10px;font-size:12px;letter-spacing:1px;color:var(--accent)}
+.league-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.league-3d-card{display:flex;align-items:center;gap:9px;min-width:0;text-align:left;padding:10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;font-size:11px;font-weight:750}
+.league-flag{font-size:19px;flex:0 0 auto}
+.league-card-name{min-width:0;overflow-wrap:anywhere}
+.league-card-arrow{margin-left:auto;color:var(--accent)}
+.favorite-league-chips{display:flex;flex-wrap:wrap;gap:7px}
+.favorite-league-chips button{font-size:10px;padding:8px 10px;border-radius:20px;background:var(--panel2)}
+.favorites-page{max-width:760px;margin:0 auto;padding:18px 13px 90px}
+.favorites-page input[type=search]{width:100%;margin:10px 0;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:13px;border-radius:12px}
+.favorites-page>select{width:100%;margin:0 0 14px}
+.favorite-teams{display:grid;gap:7px}
+.favorite-team{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.favorite-team>span{display:flex;align-items:center;gap:10px;min-width:0}
+.favorite-team>span>span{display:grid;gap:3px;min-width:0}
+.favorite-team b{font-size:12px}.favorite-team small{font-size:10px;color:var(--muted)}
+.favorite-team>strong{font-size:19px;color:var(--accent)}
+.home-team-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.home-team{display:flex;align-items:center;gap:8px;min-width:0;text-align:left;background:var(--panel);border:1px solid var(--line);padding:9px;border-radius:11px}
+.home-team>span:not(.crest-fallback){min-width:0;display:grid;font-size:11px;font-weight:750}
+.home-team small{font-size:9px;color:var(--muted);font-weight:500}
+.fotmob-lineups{display:grid;gap:18px;margin:12px 0}
+.fotmob-lineup-card{padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:17px}
+.fotmob-lineup-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.fotmob-lineup-head b{font-size:13px}.fotmob-lineup-head span{font-size:10px;color:var(--accent);font-weight:800}
+.fotmob-pitch{position:relative;min-height:410px;overflow:hidden;border:1px solid #a9d5a9;border-radius:12px;background:repeating-linear-gradient(0deg,#17643b 0 51px,#1b7043 51px 102px)}
+.fotmob-pitch-lines{position:absolute;inset:0;pointer-events:none}
+.fotmob-pitch-lines>i{position:absolute;left:50%;top:50%;width:80px;height:80px;border:1px solid #ffffff8a;border-radius:50%;transform:translate(-50%,-50%)}
+.fotmob-pitch-lines>b{position:absolute;left:50%;top:0;width:48%;height:13%;border:1px solid #ffffff8a;border-top:0;transform:translateX(-50%)}
+.fotmob-pitch-lines>em{position:absolute;left:50%;bottom:0;width:48%;height:13%;border:1px solid #ffffff8a;border-bottom:0;transform:translateX(-50%)}
+.fotmob-pitch-lines>small{position:absolute;left:0;right:0;top:50%;border-top:1px solid #ffffff65}
+.fotmob-pitch-players{position:relative;z-index:1;min-height:410px;padding:12px 5px;display:flex;flex-direction:column;justify-content:space-around;gap:8px}
+.fotmob-line{display:flex;align-items:flex-start;justify-content:space-evenly;gap:2px}
+.fotmob-player{display:flex;flex:1 1 0;min-width:0;max-width:25%;flex-direction:column;align-items:center;text-align:center;gap:4px;color:white;text-shadow:0 1px 3px #000}
+.fotmob-shirt{width:29px;height:29px;display:grid;place-items:center;border-radius:9px 9px 12px 12px;background:#f3f5f6;color:#172b22;border:2px solid #d8e7d8;font-size:10px;font-weight:900;box-shadow:0 2px 5px #0008}
+.fotmob-player>b{max-width:100%;padding:2px 3px;border-radius:4px;background:#071a25d9;font-size:8px;line-height:1.1;overflow-wrap:anywhere}
+.fotmob-player>small{font-size:7px;color:#e5f7e8}
+.fotmob-bench{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.fotmob-bench .fotmob-player{max-width:none;flex-direction:row;align-items:center;text-align:left;padding:7px;background:var(--panel2);border-radius:9px;color:var(--text);text-shadow:none}
+.fotmob-bench .fotmob-shirt{width:24px;height:24px;min-width:24px;background:#243b50;color:var(--accent);border:0}
+.fotmob-bench .fotmob-player>b{background:none;color:var(--text);font-size:10px}
+.fotmob-bench .fotmob-player>small{color:var(--muted)}
+.fotmob-bench>p{grid-column:1/-1;color:var(--muted);font-size:11px}
+@media(max-width:390px){.league-card-grid,.home-team-list{grid-template-columns:1fr}.fotmob-pitch,.fotmob-pitch-players{min-height:370px}.fotmob-player>b{font-size:7px}.fotmob-shirt{width:25px;height:25px}}
