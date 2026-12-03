@@ -372,8 +372,16 @@ function renderHomeTeams(){
   favBox.querySelectorAll("[data-team-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.teamKey;favorites=favorites.filter(v=>v!==k);localStorage.setItem("sl-favorites",JSON.stringify(favorites));renderHomeTeams();renderFavoriteCatalog();});
  }
  const box=$("#homeLeagueDirectory");if(!box)return;
- box.innerHTML=Object.entries(leagues).map(([sp,arr])=>'<section class="league-sport-group"><h3>'+({soccer:'⚽ FÚTBOL',baseball:'⚾ BÉISBOL',basketball:'🏀 BALONCESTO'}[sp]||sp.toUpperCase())+'</h3><div class="league-card-grid">'+arr.map(([id,label])=>'<button class="league-3d-card" data-league-sport="'+sp+'" data-league-id="'+id+'"><span class="league-flag">'+leagueFlag(id)+'</span><span class="league-card-name">'+esc(label)+'</span><span class="league-card-arrow">↗</span></button>').join("")+'</div></section>').join("");
- box.querySelectorAll("[data-league-id]").forEach(b=>b.onclick=()=>{sport=b.dataset.leagueSport;activeLeagueOnly=true;liveOnly=false;fillLeagues();$("#league").value=b.dataset.leagueId;document.querySelectorAll("[data-sport]").forEach(x=>x.classList.toggle("active",x.dataset.sport===sport&&(x.dataset.league||leagues[sport][0][0])===$("#league").value));load();$("#dateLine")?.scrollIntoView({behavior:"smooth",block:"start"});});
+ const list=leagues[sport]||[];
+ box.innerHTML='<div class="league-flag-grid">'+list.map(([id,label])=>'<button type="button" class="league-flag-button '+(activeLeagueOnly&&$("#league").value===id?"selected":"")+'" data-league-id="'+id+'" aria-label="'+esc(label)+'" title="'+esc(label)+'"><span>'+leagueFlag(id)+'</span><small>'+esc(label)+'</small></button>').join("")+'</div>';
+ box.querySelectorAll("[data-league-id]").forEach(b=>b.onclick=()=>{
+  const id=b.dataset.leagueId;
+  if(liveOnly){liveOnly=false;document.body.classList.remove("live-mode");$("#liveOnlyBtn").classList.remove("active");}
+  activeLeagueOnly=true;fillLeagues();$("#league").value=id;
+  document.querySelectorAll("[data-sport]").forEach(x=>x.classList.toggle("active",x.dataset.sport===sport&&(x.dataset.league||leagues[sport][0][0])===id));
+  renderHomeTeams();load();
+  $("#games")?.scrollIntoView({behavior:"smooth",block:"start"});
+ });
 }
 function renderFavoriteLeagueDirectory(){
  const box=$("#favoriteLeagueDirectory");if(!box)return;
