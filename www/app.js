@@ -408,7 +408,7 @@ function render(){
  const box=$("#games");if(!box)return;
  const byLeague=new Map();
  (activeLeagueOnly?(leagues[sport]||[]).filter(([id])=>id===$("#league").value):(leagues[sport]||[])).forEach(([id,name])=>byLeague.set(id,{id,name,games:[]}));
- games.forEach(g=>{const sp=g._sport||sport;if(sp!==sport&&!liveOnly)return;const id=g._league||$("#league").value;if(activeLeagueOnly&&id!==$("#league").value)return;let group=byLeague.get(id);if(!group){group={id,name:g._leagueName||g.season?.name||id,games:[]};byLeague.set(id,group)}group.games.push(g)});
+ games.forEach(g=>{const sp=g._sport||sport;if(sp!==sport&&!liveOnly)return;const id=g._league||$("#league").value;if(activeLeagueOnly&&!liveOnly&&id!==$("#league").value)return;let group=byLeague.get(id);if(!group){group={id,name:g._leagueName||g.season?.name||id,games:[]};byLeague.set(id,group)}group.games.push(g)});
  if(!games.length&&!sportApiKey&&!liveOnly){box.innerHTML='<div class="empty">Para cargar el calendario completo de fútbol, NBA y Euroliga, conecta la API gratuita de SportAPI desde Configuración. <button type="button" onclick="showPage(\'settingsPage\')">Configurar proveedor</button></div>';return;}
  const groups=[...byLeague.values()];
  if(!groups.length){box.innerHTML='<div class="empty">No hay ligas disponibles.</div>';return}
