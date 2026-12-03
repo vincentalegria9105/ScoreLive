@@ -196,7 +196,7 @@ async function load(){
  if(!navigator.onLine){updateNetworkStatus();$("#games").innerHTML="<div class=empty>Estás sin conexión a internet. Conéctate para consultar los marcadores en directo.</div>";return}
  updateNetworkStatus();$("#games").innerHTML='<div class="loading">Cargando partidos de las ligas…</div>';
  const selectedDay=liveOnly?dateKey(new Date()):dateKey(selectedDate);
- if(sportApiKey){
+ if(sportApiKey&&!liveOnly){
   try{
    let apiGames=await loadSportApiMatches(requestedSport,selectedDay);
    if(requestId!==loadSequence)return;
