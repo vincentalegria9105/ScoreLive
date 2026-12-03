@@ -23,7 +23,7 @@ function renderDateStrip(){
  $("#dateNext").onclick=()=>{selectedDate=new Date(selectedDate);selectedDate.setDate(selectedDate.getDate()+7);renderDateStrip();load()};
  el.querySelectorAll("[data-date]").forEach(b=>b.onclick=()=>{selectedDate=new Date(b.dataset.date+"T12:00:00");renderDateStrip();load()});
  const active=el.querySelector(".day-chip.active");if(active)active.scrollIntoView({block:"nearest",inline:"center"});
- const dateLabel=$("#dateLine");if(dateLabel)dateLabel.textContent="PARTIDOS · "+selectedDate.toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"}).toUpperCase();
+ const longDate=selectedDate.toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"}),dateLabel=$("#dateLine"),titleDate=$("#homeDateTitle");if(dateLabel)dateLabel.textContent="PARTIDOS · "+longDate.toUpperCase();if(titleDate)titleDate.textContent=dateISO(selectedDate)===todayKey?"de hoy":selectedDate.toLocaleDateString("es",{day:"numeric",month:"short"});
 }
 const colors=["#b7f34a","#ffd43b","#4b9cff","#ff555d","#ff8b42","#b08b45","#a77bff","#ff75b7"];
 const sportPath=()=>sport==="baseball"?"baseball/mlb":sport==="basketball"?"basketball/"+$("#league").value:"soccer/"+$("#league").value;
@@ -52,7 +52,7 @@ function applyLanguage(lang){
  put("directoryTitle",t.directory);put("feedbackHint",t.hint);
  const brand=document.querySelector(".brand small");if(brand)brand.textContent=english?"LIVE SPORTS":portuguese?"ESPORTES AO VIVO":"DEPORTES EN DIRECTO";
  const eyebrow=document.querySelector(".home-heading .eyebrow");if(eyebrow)eyebrow.textContent=english?"SCORE CENTER":portuguese?"CENTRO DE RESULTADOS":"CENTRO DE MARCADORES";
- const hero=document.querySelector(".home-heading h1");if(hero)hero.innerHTML=english?"Matches <span>today</span>":portuguese?"Jogos <span>de hoje</span>":"Partidos <span>de hoy</span>";
+ const hero=document.querySelector(".home-heading h1");if(hero)hero.firstChild.textContent=english?"Matches ":portuguese?"Jogos ":"Partidos ";
  
  const leagueLabel=document.querySelector('label[for="league"]');if(leagueLabel)leagueLabel.textContent=t.league;
  const refresh=$("#refresh");if(refresh)refresh.textContent=t.refresh;
