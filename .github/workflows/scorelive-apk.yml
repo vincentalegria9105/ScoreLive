@@ -27,8 +27,8 @@ jobs:
         run: node --check www/app.js
       - name: Verify permanent app branding
         run: |
-          grep -q '>ScoreLive</text>' www/icon.svg
-          ! grep -q '>LiveScore</text>' www/icon.svg
+          grep -q '>S</text>' www/icon.svg
+          ! grep -q '>ScoreLive</text>' www/icon.svg
       - name: Add Android platform
         run: npx cap add android
       - name: Generate launcher icon assets
