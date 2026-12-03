@@ -15,12 +15,15 @@ function shiftMonth(delta){
 }
 function renderDateStrip(){
  const el=$("#datePicker");if(!el)return;
- const year=selectedDate.getFullYear(),month=selectedDate.getMonth(),days=new Date(year,month+1,0).getDate();
  const monthName=selectedDate.toLocaleDateString("es",{month:"long",year:"numeric"});
- el.innerHTML='<div class="calendar-monthbar"><button type="button" class="month-arrow" id="monthPrev" aria-label="Mes anterior">‹</button><b>'+monthName.toUpperCase()+'</b><button type="button" class="month-arrow" id="monthNext" aria-label="Mes siguiente">›</button></div><div class="calendar-days">'+Array.from({length:days},(_,i)=>{const d=new Date(year,month,i+1,12),key=dateISO(d),active=key===dateISO(selectedDate),today=key===dateISO(new Date());return '<button class="day-chip '+(active?"active":"")+'" data-date="'+key+'"><b>'+(today?"HOY":d.toLocaleDateString("es",{weekday:"short"}).toUpperCase())+'</b><span>'+String(i+1).padStart(2,"0")+'</span></button>'}).join("")+'</div>';
- $("#monthPrev").onclick=()=>shiftMonth(-1);$("#monthNext").onclick=()=>shiftMonth(1);
+ const todayKey=dateISO(new Date()),start=new Date(selectedDate);start.setDate(start.getDate()-3);
+ const days=Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);return d;});
+ el.innerHTML='<div class="calendar-monthbar"><button type="button" class="month-arrow" id="datePrev" aria-label="Siete días anteriores">‹</button><b>'+monthName.toUpperCase()+'</b><button type="button" class="month-arrow" id="dateNext" aria-label="Siete días siguientes">›</button></div><div class="calendar-days">'+days.map(d=>{const key=dateISO(d),active=key===dateISO(selectedDate),today=key===todayKey;return '<button class="day-chip '+(active?"active":"")+'" data-date="'+key+'"><b>'+(today?"HOY":d.toLocaleDateString("es",{weekday:"short"}).replace(".","").toUpperCase())+'</b><span>'+String(d.getDate()).padStart(2,"0")+'</span></button>'}).join("")+'</div>';
+ $("#datePrev").onclick=()=>{selectedDate=new Date(selectedDate);selectedDate.setDate(selectedDate.getDate()-7);renderDateStrip();load()};
+ $("#dateNext").onclick=()=>{selectedDate=new Date(selectedDate);selectedDate.setDate(selectedDate.getDate()+7);renderDateStrip();load()};
  el.querySelectorAll("[data-date]").forEach(b=>b.onclick=()=>{selectedDate=new Date(b.dataset.date+"T12:00:00");renderDateStrip();load()});
  const active=el.querySelector(".day-chip.active");if(active)active.scrollIntoView({block:"nearest",inline:"center"});
+ const dateLabel=$("#dateLine");if(dateLabel)dateLabel.textContent="PARTIDOS · "+selectedDate.toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"}).toUpperCase();
 }
 const colors=["#b7f34a","#ffd43b","#4b9cff","#ff555d","#ff8b42","#b08b45","#a77bff","#ff75b7"];
 const sportPath=()=>sport==="baseball"?"baseball/mlb":sport==="basketball"?"basketball/"+$("#league").value:"soccer/"+$("#league").value;
@@ -378,23 +381,12 @@ async function loadFavoriteCatalog(force=false){
 }
 function renderHomeTeams(){
  const favBox=$("#homeFavoriteTeams");
- if(favBox){
-  const chosen=favoriteCatalog.filter(x=>isFav(x.team,x.sp,x.lg));
-  const favSection=favBox.closest(".home-favorites");if(favSection)favSection.classList.toggle("hidden",chosen.length===0);
-  favBox.innerHTML=chosen.map(x=>'<button class="home-team favorite-home-team" data-team-key="'+esc(favoriteKey(x.team,x.sp,x.lg))+'">'+crest(x.team)+'<span>'+esc(x.team.displayName||x.team.name||"Equipo")+'<small>'+esc(leagueFlag(x.lg)+' '+x.league)+'</small></span><strong>★</strong></button>').join("");
-  favBox.querySelectorAll("[data-team-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.teamKey;favorites=favorites.filter(v=>v!==k);localStorage.setItem("sl-favorites",JSON.stringify(favorites));renderHomeTeams();renderFavoriteCatalog();});
- }
- const box=$("#homeLeagueDirectory");if(!box)return;
- const list=leagues[sport]||[];
- box.innerHTML='<div class="league-flag-grid">'+list.map(([id,label])=>'<button type="button" class="league-flag-button '+(activeLeagueOnly&&$("#league").value===id?"selected":"")+'" data-league-id="'+id+'" aria-label="'+esc(label)+'" title="'+esc(label)+'"><span>'+leagueFlag(id)+'</span><small>'+esc(label)+'</small></button>').join("")+'</div>';
- box.querySelectorAll("[data-league-id]").forEach(b=>b.onclick=()=>{
-  const id=b.dataset.leagueId;
-  if(liveOnly){liveOnly=false;document.body.classList.remove("live-mode");$("#liveOnlyBtn").classList.remove("active");}
-  activeLeagueOnly=true;fillLeagues();$("#league").value=id;
-  document.querySelectorAll("[data-sport]").forEach(x=>x.classList.toggle("active",x.dataset.sport===sport&&(x.dataset.league||leagues[sport][0][0])===id));
-  renderHomeTeams();load();
-  $("#games")?.scrollIntoView({behavior:"smooth",block:"start"});
- });
+ if(!favBox)return;
+ const chosen=favoriteCatalog.filter(x=>isFav(x.team,x.sp,x.lg));
+ const favSection=favBox.closest(".home-favorites");
+ if(favSection)favSection.classList.toggle("hidden",chosen.length===0);
+ favBox.innerHTML=chosen.map(x=>'<button class="home-team favorite-home-team" data-team-key="'+esc(favoriteKey(x.team,x.sp,x.lg))+'">'+crest(x.team)+'<span>'+esc(x.team.displayName||x.team.name||"Equipo")+'<small>'+esc(leagueFlag(x.lg)+' '+x.league)+'</small></span><strong>★</strong></button>').join("");
+ favBox.querySelectorAll("[data-team-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.teamKey;favorites=favorites.filter(v=>v!==k);localStorage.setItem("sl-favorites",JSON.stringify(favorites));renderHomeTeams();renderFavoriteCatalog();});
 }
 function renderFavoriteLeagueDirectory(){
  const box=$("#favoriteLeagueDirectory");if(!box)return;
