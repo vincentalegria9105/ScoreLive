@@ -681,7 +681,7 @@ function renderRoster(groups,names){
   if(!first.length&&players.length===11){first=players;bench=[]}
   const rank=p=>{const v=pos(p);if(/GK|GOAL|PORTERO/.test(v))return 0;if(/DF|BACK|CB|LB|RB|WB|DEF/.test(v))return 1;if(/MF|MID|DM|CM|AM|MED/.test(v))return 2;return 3};
   const rows=[0,1,2,3].map(n=>first.filter(p=>rank(p)===n)).filter(x=>x.length);
-  const player=p=>'<div class="fotmob-player"><span class="fotmob-shirt">'+esc(p.jersey||p.athlete?.jersey||p.uniformNumber||"")+'</span><b>'+esc(p.athlete?.displayName||p.displayName||p.fullName||p.name||"Jugador")+'</b>'+(p.position?.abbreviation?'<small>'+esc(p.position.abbreviation)+'</small>':'')+'</div>';
+  const player=p=>{const athlete=p.athlete||p,photo=athlete.headshot?.href||p.headshot?.href||athlete.images?.[0]?.href||"",rating=p.rating?.displayValue||p.rating?.value||athlete.rating?.displayValue||athlete.rating?.value||"",avatar=photo?'<img class="fotmob-player-photo" src="'+esc(photo)+'" alt="" loading="lazy">':'<span class="fotmob-shirt">'+esc(p.jersey||athlete.jersey||p.uniformNumber||"")+'</span>';return '<div class="fotmob-player">'+avatar+'<b>'+esc(athlete.displayName||p.displayName||p.fullName||p.name||"Jugador")+'</b>'+(rating?'<small class="player-rating">'+esc(rating)+'</small>':'')+(p.position?.abbreviation?'<small>'+esc(p.position.abbreviation)+'</small>':'')+'</div>'};
   const formation=group.formation||group.formationText||group.displayFormation||"";
   return {name,first,bench,rows:rows.map(row=>'<div class="fotmob-line">'+row.map(player).join("")+'</div>').join(""),coach:group.coach?.displayName||group.coach?.fullName||group.coaches?.[0]?.athlete?.displayName||"No publicado",formation,player};
  };
