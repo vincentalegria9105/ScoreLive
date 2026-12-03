@@ -5,7 +5,7 @@ const leagues={
  baseball:[["mlb","Major League Baseball"]],
  basketball:[["nba","NBA"],["wnba","WNBA"],["euroleague","EuroLeague"]]
 };
-let sport="soccer",games=[],currentGame=null,currentSummary=null,summaryCache={},loadSequence=0,selectedDate=new Date(),activeDetailTab="overview",liveOnly=false,activeLeagueOnly=false,possessionSnapshots={},favorites=(()=>{try{const saved=JSON.parse(localStorage.getItem("sl-favorites")||"[]");return Array.isArray(saved)?saved:[]}catch(e){return[]}})(),favoriteCatalog=[],favoriteFixtureCache={},favoriteCatalogLoading=false,followedLeagues=(()=>{try{return JSON.parse(localStorage.getItem("sl-followed-leagues")||"[]")}catch(e){return[]}})(),activeFollowingTab="teams",newsCache={},sportApiKey=localStorage.getItem("sl-sportapi-key")||"",sportApiCache={};
+let sport="soccer",games=[],currentGame=null,currentSummary=null,summaryCache={},loadSequence=0,selectedDate=new Date(),activeDetailTab="overview",liveOnly=false,activeLeagueOnly=false,possessionSnapshots={},favorites=(()=>{try{const saved=JSON.parse(localStorage.getItem("sl-favorites")||"[]");return Array.isArray(saved)?saved:[]}catch(e){return[]}})(),favoriteCatalog=[],favoriteFixtureCache={},favoriteCatalogLoading=false,followedLeagues=(()=>{try{return JSON.parse(localStorage.getItem("sl-followed-leagues")||"[]")}catch(e){return[]}})(),activeFollowingTab="teams",followingEditing=false,newsCache={},sportApiKey=localStorage.getItem("sl-sportapi-key")||"",sportApiCache={};
 function dateKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("");}
 function dateISO(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
 function shiftMonth(delta){
@@ -98,7 +98,7 @@ function init(){
  $("#swatches").innerHTML=colors.map(c=>'<button class="swatch" style="background:'+c+'" data-c="'+c+'" aria-label="Color"></button>').join("");
  document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>setColor(b.dataset.c));
  $("#detail").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)});
- $("#bottomNav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)});$("#leagueHubSearch")?.addEventListener("input",renderLeagueHub);document.querySelectorAll("[data-follow-tab]").forEach(b=>b.onclick=()=>{activeFollowingTab=b.dataset.followTab;renderFollowingPage()});
+ $("#bottomNav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)});$("#leagueHubSearch")?.addEventListener("input",renderLeagueHub);document.querySelectorAll("[data-follow-tab]").forEach(b=>b.onclick=()=>{activeFollowingTab=b.dataset.followTab;renderFollowingPage()});$("#editFollowing")?.addEventListener("click",()=>{followingEditing=!followingEditing;$("#editFollowing").textContent=followingEditing?"Listo":"Editar";renderFollowingPage();renderFavoriteCatalog()});
  $("#favoriteSearch").addEventListener("input",renderFavoriteCatalog);
  $("#favoriteLeagues").addEventListener("change",renderFavoriteCatalog);
  fillLeagues();renderHomeTeams();if($("#sportApiKeyInput"))$("#sportApiKeyInput").value=sportApiKey;$("#favoriteLeagues").innerHTML='<option value="all">Todas las ligas</option>'+Object.entries(leagues).flatMap(([sp,arr])=>arr.map(([id,n])=>'<option value="'+sp+"|"+id+'">'+n+'</option>')).join("");renderDateStrip();renderFavoriteLeagueDirectory();load();loadFavoriteCatalog();
@@ -286,7 +286,7 @@ function toggleFav(t,sp,lg){const k=favoriteKey(t,sp,lg);favorites=favorites.inc
 function showPage(p){
  ["home","favorites","leaguesPage","newsPage","settingsPage"].forEach(id=>{const el=$("#"+(id==="home"?"homePage":id==="favorites"?"favoritesPage":id));if(el)el.classList.toggle("hidden",id!==p)});
  document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===p));
- if(p==="favorites"){loadFavoriteCatalog();renderFollowingPage()}
+ if(p==="favorites"){followingEditing=false;loadFavoriteCatalog();renderFollowingPage()}
  if(p==="leaguesPage")renderLeagueHub();
  if(p==="newsPage")loadNews();
  if(p==="home")renderHomeTeams();
@@ -406,9 +406,10 @@ function renderFollowingPage(){
  document.querySelectorAll("[data-follow-tab]").forEach(b=>b.classList.toggle("active",b.dataset.followTab===activeFollowingTab));
  if(teams)teams.classList.toggle("hidden",activeFollowingTab!=="teams");
  if(players)players.classList.toggle("hidden",activeFollowingTab!=="players");
- if(search)search.classList.toggle("hidden",activeFollowingTab!=="teams");
- const dirs=$("#favoriteLeagueDirectory");if(dirs)dirs.classList.toggle("hidden",activeFollowingTab!=="teams");
- const sel=$("#favoriteLeagues");if(sel)sel.classList.toggle("hidden",activeFollowingTab!=="teams");
+ if(search)search.classList.toggle("hidden",activeFollowingTab!=="teams"||!followingEditing);
+ const dirs=$("#favoriteLeagueDirectory");if(dirs)dirs.classList.toggle("hidden",activeFollowingTab!=="teams"||!followingEditing);
+ const sel=$("#favoriteLeagues");if(sel)sel.classList.toggle("hidden",activeFollowingTab!=="teams"||!followingEditing);
+ const edit=$("#editFollowing");if(edit)edit.classList.toggle("hidden",activeFollowingTab!=="teams");
 }
 function renderLeagueHub(){
  const q=($("#leagueHubSearch")?.value||"").trim().toLowerCase(),follow=$("#leagueHubFollowing"),list=$("#leagueHubList");
@@ -435,8 +436,8 @@ async function loadNews(force=false){
 }
 function renderFavoriteCatalog(){
  const box=$("#favoriteTeams");if(!box)return;const q=($("#favoriteSearch").value||"").toLowerCase(),lg=$("#favoriteLeagues").value||"all";
- const items=favoriteCatalog.filter(x=>(lg==="all"||lg===x.sp+"|"+x.lg)&&(!q||String(x.team?.displayName||x.team?.name||"").toLowerCase().includes(q)||x.league.toLowerCase().includes(q)));
- box.innerHTML=items.length?items.map(x=>'<button class="favorite-team" data-key="'+esc(favoriteKey(x.team,x.sp,x.lg))+'"><span>'+crest(x.team)+'<span><b>'+esc(x.team?.displayName||x.team?.name||"Equipo")+'</b><small>'+esc(leagueFlag(x.lg)+' '+x.league)+'</small></span></span><strong>'+(isFav(x.team,x.sp,x.lg)?"★":"☆")+'</strong></button>').join(""):'<p class="empty">No hay equipos para mostrar con ese filtro.</p>';
+ const items=favoriteCatalog.filter(x=>(followingEditing||isFav(x.team,x.sp,x.lg))&&(lg==="all"||lg===x.sp+"|"+x.lg)&&(!q||String(x.team?.displayName||x.team?.name||"").toLowerCase().includes(q)||x.league.toLowerCase().includes(q)));
+ box.innerHTML=items.length?items.map(x=>'<button class="favorite-team" data-key="'+esc(favoriteKey(x.team,x.sp,x.lg))+'"><span>'+crest(x.team)+'<span><b>'+esc(x.team?.displayName||x.team?.name||"Equipo")+'</b><small>'+esc(leagueFlag(x.lg)+' '+x.league)+'</small></span></span><strong>'+(isFav(x.team,x.sp,x.lg)?"★":"☆")+'</strong></button>').join(""):(!followingEditing?'<div class="following-empty"><p>Empieza siguiendo tus equipos favoritos para verlos aquí.</p><button type="button" onclick="followingEditing=true;document.getElementById(\'editFollowing\').textContent=\'Listo\';renderFollowingPage();renderFavoriteCatalog()">＋ Añadir equipos</button></div>':'<p class="empty">No hay equipos para mostrar con ese filtro.</p>');
  box.querySelectorAll("[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key;favorites=favorites.includes(k)?favorites.filter(x=>x!==k):favorites.concat(k);localStorage.setItem("sl-favorites",JSON.stringify(favorites));renderFavoriteCatalog();renderHomeTeams();render()});
  $("#favoriteCount").textContent=favoriteCatalog.filter(x=>isFav(x.team,x.sp,x.lg)).length+" equipos seguidos";renderFollowingPage();
 }
