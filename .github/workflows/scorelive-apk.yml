@@ -1,7 +1,7 @@
 name: Build ScoreLive APK
 on:
   push:
-    branches: [main]
+    branches: [main, 'redesign/**']
   workflow_dispatch:
 permissions:
   contents: read
