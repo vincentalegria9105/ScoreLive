@@ -189,7 +189,8 @@ function collectTeamObjects(data) {
   const candidate=node.team&&typeof node.team==="object"?node.team:node;
   const name=candidate.displayName||candidate.display_name||candidate.fullName||candidate.name||candidate.shortDisplayName;
   const id=candidate.id||candidate.uid||candidate.slug;
-  if(name&&id){
+  const looksLikeTeam=!!(candidate.abbreviation||candidate.shortDisplayName||candidate.logo||candidate.logos||candidate.color||candidate.alternateColor||candidate.location||candidate.record||candidate.isActive!==undefined);
+  if(name&&id&&looksLikeTeam){
    const key=String(id);if(!seen.has(key)){seen.add(key);found.push(candidate);}
   }
   Object.values(node).forEach(visit);
