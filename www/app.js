@@ -231,7 +231,7 @@ async function load(){
  }
  if(liveOnly){try{const mlbLive=await loadMlbStatsApi();successfulFeeds++;result.push(...mlbLive.map(g=>({...g,_sport:"baseball",_league:"mlb",_leagueName:"Major League Baseball"})))}catch(e){}}
  if(requestedSport==="baseball"&&!result.length){try{result=(await loadMlbStatsApi()).map(g=>({...g,_sport:"baseball",_league:"mlb",_leagueName:"Major League Baseball"}))}catch(e){}}
- if(!liveOnly&&requestedSport!=="baseball"&&!result.length&&dateISO(selectedDate)===dateISO(new Date())){try{result=(await loadSportScore()).map(g=>({...g,_sport:requestedSport,_league:$("#league").value,_leagueName:$("#league").selectedOptions[0]?.textContent||"Competición"}))}catch(e){}}
+ if(!liveOnly&&requestedSport!=="baseball"){try{const extra=await loadSportScore();result.push(...extra);successfulFeeds++}catch(e){}}
  if(requestId!==loadSequence)return;
  if(successfulFeeds===0&&!result.length){
   games=[];updateNetworkStatus("No se pudo conectar con el proveedor de marcadores. Pulsa Actualizar o revisa tu conexión.");
@@ -249,22 +249,23 @@ async function load(){
 }
 async function loadSportScore(){
  const sportName=sport==="soccer"?"football":"basketball";
- const r=await fetch("https://sportscore.com/api/widget/matches/?sport="+sportName+"&limit=50&src=scorelive");
+ const r=await fetchWithTimeout("https://sportscore.com/api/widget/matches/?sport="+sportName+"&limit=100&src=scorelive",{},12000);
  if(!r.ok)throw Error("SportScore no disponible");
  const data=await r.json(),items=data.matches||data.events||data.fixtures||[];
- const aliases={"eng.1":"premier league","eng.2":"championship","eng.3":"league one","eng.4":"league two","esp.1":"la liga","esp.2":"segunda division","ger.1":"bundesliga","ger.2":"2 bundesliga","ger.3":"3 liga","ita.1":"serie a","ita.2":"serie b","ita.3":"serie c","fra.1":"ligue 1","fra.2":"ligue 2","fra.3":"national","ned.1":"eredivisie","ned.2":"eerste divisie","tur.1":"super lig","sco.1":"scottish premiership","por.1":"primeira liga","por.2":"liga portugal 2","bra.1":"brazil serie a","bra.2":"brazil serie b","arg.1":"primera division","arg.2":"primera nacional","mex.2":"liga de expansion","usa.usl.1":"usl championship","jpn.2":"j2 league","ksa.1":"saudi pro league","afc.champions":"afc champions league","uefa.champions":"champions league","uefa.europa":"europa league","uefa.europa.conf":"conference league","nba":"nba","wnba":"wnba","euroleague":"euroleague"};
- const wanted=(aliases[$("#league").value]||$("#league").selectedOptions[0]?.textContent||"").toLowerCase().replace(/[^a-z0-9]+/g," ");
- const filtered=items.filter(m=>{const c=m.competition?.name||m.league?.name||m.competition_name||m.tournament?.name||"";const n=String(c).toLowerCase().replace(/[^a-z0-9]+/g," "),st=String(m.status?.short||m.status?.name||m.status||m.state||"");return liveOnly?/live|in progress|playing|en juego|en directo/i.test(st):wanted&&n.includes(wanted)});
+ const aliases={"eng.1":["premier league"],"eng.2":["championship"],"eng.3":["league one"],"eng.4":["league two"],"esp.1":["la liga","laliga"],"esp.2":["segunda division","laliga 2"],"ger.1":["bundesliga"],"ger.2":["2 bundesliga"],"ger.3":["3 liga"],"ita.1":["serie a"],"ita.2":["serie b"],"ita.3":["serie c"],"fra.1":["ligue 1"],"fra.2":["ligue 2"],"fra.3":["national"],"ned.1":["eredivisie"],"ned.2":["eerste divisie"],"tur.1":["super lig"],"sco.1":["scottish premiership"],"por.1":["primeira liga"],"por.2":["liga portugal 2"],"bra.1":["brazil serie a","brasileirao serie a"],"bra.2":["brazil serie b","brasileirao serie b"],"arg.1":["primera division"],"arg.2":["primera nacional"],"mex.2":["liga de expansion"],"usa.usl.1":["usl championship"],"jpn.2":["j2 league"],"ksa.1":["saudi pro league"],"afc.champions":["afc champions league"],"uefa.champions":["champions league"],"uefa.europa":["europa league"],"uefa.europa.conf":["conference league"],"nba":["nba"],"wnba":["wnba"],"euroleague":["euroleague"]};
+ const norm=v=>String(v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
  const getName=t=>typeof t==="string"?t:(t?.name||t?.display_name||t?.displayName||t?.short_name||"Equipo");
- return filtered.map((m,i)=>{
+ const available=(leagues[sport]||[]),mapped=items.map((m,i)=>{
+  const competition=m.competition?.name||m.league?.name||m.competition_name||m.tournament?.name||m.league_name||"";
+  const comp=norm(competition);
+  const match=available.find(([id,name])=>(aliases[id]||[]).some(a=>comp.includes(norm(a))||norm(a).includes(comp))||norm(name)===comp);
+  const leagueId=match?.[0]||$("#league").value,leagueName=match?.[1]||competition||"Otros partidos";
+  const st=m.status?.short||m.status?.name||m.status?.description||m.status||m.state||"Programado";
+  const statusText=String(st),state=/live|in progress|playing|en juego|en directo|quarter|inning|half time|halftime|top|bottom/i.test(statusText)?"in":/final|finished|ended|finalizado/i.test(statusText)?"post":"pre";
   const h=m.home_team||m.homeTeam||m.home||m.teams?.home||{},a=m.away_team||m.awayTeam||m.away||m.teams?.away||{};
-  const hs=m.home_score??m.homeScore??m.scores?.home??h.score??"–",as=m.away_score??m.awayScore??m.scores?.away??a.score??"–";
-  const home={homeAway:"home",score:hs,team:{displayName:getName(h),abbreviation:h.abbreviation||h.short_name||"LOC",logo:h.logo||h.badge||h.crest||""}};
-  const away={homeAway:"away",score:as,team:{displayName:getName(a),abbreviation:a.abbreviation||a.short_name||"VIS",logo:a.logo||a.badge||a.crest||""}};
-  const st=m.status?.short||m.status?.name||m.status||m.state||"Programado";
-  const statusText=String(st),state=/live|in progress|playing|en juego|en directo/i.test(statusText)?"in":/final|finished|ended|finalizado/i.test(statusText)?"post":"pre";
-  return {id:String(m.id||m.match_id||m.slug||i),name:getName(a)+" vs "+getName(h),status:{type:{state,shortDetail:statusText,detail:statusText}},competitions:[{competitors:[away,home],venue:{fullName:m.venue?.name||m.venue||"Sede no publicada"}}],season:{name:m.competition?.name||m.league?.name||"Fútbol / Baloncesto"},_source:"sportscore",_slug:m.slug||m.match_slug||""};
+  return {id:String(m.id||m.match_id||m.slug||i),name:getName(a)+" vs "+getName(h),date:m.date||m.datetime||m.kickoff||m.start_time,status:{type:{state,shortDetail:statusText,detail:statusText}},competitions:[{competitors:[{homeAway:"away",score:m.away_score??m.awayScore??m.scores?.away??"–",team:{displayName:getName(a),logo:a.logo||a.badge||""}},{homeAway:"home",score:m.home_score??m.homeScore??m.scores?.home??"–",team:{displayName:getName(h),logo:h.logo||h.badge||""}}],venue:{fullName:m.venue?.name||m.venue||"Sede no publicada"}}],season:{name:leagueName},_sport:sport,_league:leagueId,_leagueName:leagueName,_source:"sportscore",_slug:m.slug||m.match_slug||""};
  });
+ return mapped.filter(g=>(!activeLeagueOnly||g._league===$("#league").value)&&(!liveOnly||isGameLive(g)));
 }
 async function loadMlbStatsApi(){
  const date=dateISO(selectedDate);
