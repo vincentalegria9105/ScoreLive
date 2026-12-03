@@ -529,3 +529,31 @@ body.light .ai-prediction .donut-hole{background:#f3f6f9}
  .tactical-half .fotmob-player>b{font-size:6px}
  .tactical-coaches{font-size:7px}
 }
+
+/* Campo táctico: líneas de formación y bajas con retrato/estado */
+.tactical-pitch{position:relative;overflow:hidden;min-height:590px;background:repeating-linear-gradient(0deg,#145b36 0 38px,#17663c 38px 76px)}
+.tactical-pitch:before{content:"";position:absolute;inset:50% 0 auto;height:1px;background:#ffffff75;z-index:0}
+.tactical-pitch:after{content:"";position:absolute;left:50%;top:50%;width:94px;height:94px;border:1px solid #ffffff75;border-radius:50%;transform:translate(-50%,-50%);z-index:0}
+.tactical-pitch .fotmob-pitch-lines{position:absolute;inset:0;pointer-events:none;z-index:0}
+.tactical-pitch .fotmob-pitch-lines>i{width:76px;height:76px;border-color:#ffffff75}
+.tactical-pitch .fotmob-pitch-lines>b,.tactical-pitch .fotmob-pitch-lines>em{width:42%;height:11%;border-color:#ffffff75}
+.tactical-half{min-height:0;justify-content:space-around;padding:8px 5px;gap:2px}
+.tactical-half .fotmob-line{flex:1;align-content:center;align-items:center;min-height:0;gap:2px}
+.tactical-half .fotmob-player{min-width:0;text-align:center}
+.tactical-half .fotmob-player-photo{width:32px;height:32px;border:1.5px solid #e9f5ef;box-shadow:0 1px 5px #0009}
+.tactical-half .fotmob-shirt{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#dce9e3;color:#17251d;font-size:10px;font-weight:900}
+.tactical-half .fotmob-player>b{display:block;max-width:68px;margin:2px auto 0;font-size:8px;line-height:1.1;text-shadow:0 1px 3px #000;font-weight:800;overflow-wrap:anywhere}
+.tactical-half .fotmob-player>small{font-size:7px;text-shadow:0 1px 3px #000}
+.unavailable-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}
+.unavailable-player{display:flex;align-items:center;gap:8px;min-width:0;padding:5px;border-radius:9px;background:#0b1722}
+.unavailable-player>img,.unavailable-initial{width:39px;height:39px;flex:0 0 39px;border-radius:50%;object-fit:cover;background:#26394b}
+.unavailable-initial{display:grid;place-items:center;color:#e8f0f4;font-size:11px;font-weight:900}
+.unavailable-player>div{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.unavailable-player b{font-size:10px;color:#eef4f7;line-height:1.15}
+.unavailable-player small{font-size:8px;color:#9eafbd;line-height:1.2}
+.injury-tag,.suspension-tag{display:inline-block;padding:2px 5px;border-radius:4px;font-size:7px;font-weight:900;letter-spacing:.4px}
+.injury-tag{background:#542b2b;color:#ffb5a9}
+.suspension-tag{background:#59451d;color:#ffe09a}
+body.light .unavailable-player{background:#f0f4f7}
+body.light .unavailable-player b{color:#172635}
+@media(max-width:390px){.tactical-pitch{min-height:540px}.tactical-half .fotmob-player-photo{width:27px;height:27px}.tactical-half .fotmob-player>b{font-size:7px}.unavailable-players{gap:8px 5px}.unavailable-player{gap:5px;padding:4px}.unavailable-player>img,.unavailable-initial{width:32px;height:32px;flex-basis:32px}}
