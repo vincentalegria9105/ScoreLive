@@ -266,3 +266,21 @@ body.light .league-flag{background:#eaf0f6}
 .bench-list>p{grid-column:1/-1;color:var(--muted);font-size:11px}
 .lineup-no-data{padding:24px;text-align:center;background:var(--panel2);border-radius:12px;color:var(--muted)}
 @media(max-width:380px){.formation-pitch{min-height:350px}.formation-content{min-height:346px;padding:9px 4px}.pitch-player b{width:24px;height:24px}.pitch-player span{font-size:8px}.bench-list{grid-template-columns:1fr}}
+
+.date-picker{display:block;margin:0 0 15px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.calendar-monthbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 9px;text-transform:capitalize}
+.calendar-monthbar>b{font-size:12px;letter-spacing:1px;color:var(--text)}
+.month-arrow{width:36px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--accent);font-size:25px;line-height:1}
+.calendar-days{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:2px 1px 7px}
+.calendar-days .day-chip{flex:0 0 48px;min-width:48px;padding:9px 3px;border-radius:11px}
+.calendar-days .day-chip b{font-size:8px}.calendar-days .day-chip span{font-size:13px;font-weight:900}
+.home-favorites{margin:14px 0 20px}.home-favorites h2{font-size:16px;margin:0 0 10px}
+.league-accordion{margin:9px 0;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;box-shadow:0 2px 0 #0005,0 5px 12px #0002}
+.league-accordion>summary{display:flex;align-items:center;gap:11px;min-height:56px;padding:11px 13px;list-style:none;cursor:pointer}
+.league-accordion>summary::-webkit-details-marker{display:none}
+.league-accordion-flag{font-size:21px;line-height:1}.league-accordion-name{flex:1;min-width:0;font-size:13px;font-weight:850;color:var(--text)}
+.league-accordion-count{min-width:25px;height:25px;padding:0 6px;display:grid;place-items:center;border-radius:8px;background:var(--panel2);color:var(--accent);font-size:11px;font-weight:900}
+.league-accordion-chevron{font-size:19px;color:var(--muted);transition:transform .2s}.league-accordion[open] .league-accordion-chevron{transform:rotate(180deg)}
+.league-accordion-matches{padding:0 9px 10px;border-top:1px solid var(--line)}
+.league-accordion-matches .game{margin-top:9px}
+.league-no-games{padding:14px 5px;color:var(--muted);font-size:12px}
