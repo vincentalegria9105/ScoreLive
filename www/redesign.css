@@ -180,7 +180,7 @@ body.light .league-accordion-count{background:var(--panel2)}
 }
 html{background:var(--sl-ink);scroll-behavior:smooth}
 body{color:var(--text);background:radial-gradient(ellipse at 50% -22%,#1c3a4b 0,transparent 48%),var(--sl-ink);background-attachment:fixed}
-body:not(.light){--bg:var(--sl-ink);--panel:var(--sl-surface);--panel2:var(--sl-card-hi);--line:var(--sl-stroke);--text:var(--sl-white);--muted:var(--sl-muted);--accent:var(--sl-lime)}
+body:not(.light){--bg:var(--sl-ink);--panel:var(--sl-surface);--panel2:var(--sl-card-hi);--line:var(--sl-stroke);--text:var(--sl-white);--muted:var(--sl-muted)}
 header{position:sticky;top:0;z-index:30;height:66px;border-bottom:1px solid #ffffff0d;background:#07111ceF;box-shadow:0 8px 30px #0002}
 .brand{gap:11px}
 .brand .mark{width:39px;height:39px;display:grid;place-items:center;border:1px solid #d2fa8a55;border-radius:13px;background:linear-gradient(145deg,#c5f36c,#7ba83a);color:#0b1720;font-size:22px;font-weight:1000;box-shadow:0 5px 20px #b7f34a22}
