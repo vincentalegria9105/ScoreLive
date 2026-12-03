@@ -51,9 +51,9 @@ function applyLanguage(lang){
  put("reportTypeLabel",t.type);put("reportTextLabel",t.details);put("sendFeedback",t.send);
  put("directoryTitle",t.directory);put("feedbackHint",t.hint);
  const brand=document.querySelector(".brand small");if(brand)brand.textContent=english?"LIVE SPORTS":portuguese?"ESPORTES AO VIVO":"DEPORTES EN DIRECTO";
- const eyebrow=document.querySelector(".hero .eyebrow");if(eyebrow)eyebrow.textContent=english?"SCORE CENTER":portuguese?"CENTRO DE RESULTADOS":"CENTRO DE MARCADORES";
- const hero=document.querySelector(".hero h1");if(hero)hero.innerHTML=english?"Live every <em>game.</em>":portuguese?"Viva cada <em>jogo.</em>":"Vive cada <em>partido.</em>";
- const heroSub=document.querySelector(".hero .muted");if(heroSub)heroSub.textContent=english?"Scores and sports coverage in one place.":portuguese?"Resultados e cobertura esportiva em um só lugar.":"Resultados y seguimiento deportivo en un solo lugar.";
+ const eyebrow=document.querySelector(".home-heading .eyebrow");if(eyebrow)eyebrow.textContent=english?"SCORE CENTER":portuguese?"CENTRO DE RESULTADOS":"CENTRO DE MARCADORES";
+ const hero=document.querySelector(".home-heading h1");if(hero)hero.innerHTML=english?"Matches <span>today</span>":portuguese?"Jogos <span>de hoje</span>":"Partidos <span>de hoy</span>";
+ 
  const leagueLabel=document.querySelector('label[for="league"]');if(leagueLabel)leagueLabel.textContent=t.league;
  const refresh=$("#refresh");if(refresh)refresh.textContent=t.refresh;
  const live=$("#liveOnlyBtn");if(live&&!live.classList.contains("active"))live.textContent=english?"● LIVE":portuguese?"● AO VIVO":"● EN VIVO";
