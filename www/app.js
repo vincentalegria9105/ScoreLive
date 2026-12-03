@@ -117,23 +117,31 @@ async function load(){
  updateNetworkStatus();$("#games").innerHTML='<div class="loading">Cargando partidos de las ligas…</div>';
  const selectedDay=dateKey(selectedDate);
  const sources=liveOnly?[...leagues.soccer.map(x=>({sp:"soccer",lg:x[0],path:"soccer/"+x[0],name:x[1]})),{sp:"baseball",lg:"mlb",path:"baseball/mlb",name:"Major League Baseball"},...leagues.basketball.map(x=>({sp:"basketball",lg:x[0],path:"basketball/"+x[0],name:x[1]}))]:(leagues[requestedSport]||[]).map(([lg,name])=>({sp:requestedSport,lg,path:requestedSport==="baseball"?"baseball/mlb":requestedSport+"/"+lg,name}));
- let result=[];
+ let result=[],successfulFeeds=0;
  for(let i=0;i<sources.length;i+=6){
   const batch=sources.slice(i,i+6);
   const got=await Promise.allSettled(batch.map(async item=>{
-   const r=await fetch("https://site.api.espn.com/apis/site/v2/sports/"+item.path+"/scoreboard?dates="+selectedDay+"&limit=500");
-   if(!r.ok)throw Error("scoreboard");
+   const url="https://site.api.espn.com/apis/site/v2/sports/"+item.path+"/scoreboard?dates="+selectedDay+"&limit=500";
+   const r=await fetch(url);
+   if(!r.ok)throw Error("ESPN "+r.status+" · "+item.path);
    const d=await r.json();
    return (d.events||[]).map(g=>({...g,_sport:item.sp,_league:item.lg,_leagueName:item.name}));
   }));
+  successfulFeeds+=got.filter(x=>x.status==="fulfilled").length;
   result.push(...got.filter(x=>x.status==="fulfilled").flatMap(x=>x.value));
   if(requestId!==loadSequence)return;
  }
- if(liveOnly)result=result.filter(g=>g.status?.type?.state==="in"||/live|in progress|en juego|en directo/i.test(g.status?.type?.shortDetail||g.status?.type?.description||""));
  if(requestedSport==="baseball"&&!result.length){try{result=(await loadMlbStatsApi()).map(g=>({...g,_sport:"baseball",_league:"mlb",_leagueName:"Major League Baseball"}))}catch(e){}}
  if(!liveOnly&&requestedSport!=="baseball"&&!result.length&&dateISO(selectedDate)===dateISO(new Date())){try{result=(await loadSportScore()).map(g=>({...g,_sport:requestedSport,_league:$("#league").value,_leagueName:$("#league").selectedOptions[0]?.textContent||"Competición"}))}catch(e){}}
  if(requestId!==loadSequence)return;
+ if(successfulFeeds===0){
+  games=[];updateNetworkStatus("No se pudo conectar con el proveedor de marcadores. Pulsa Actualizar o revisa tu conexión.");
+  $("#games").innerHTML='<div class="empty">No fue posible consultar los partidos de esta fecha. La conexión al proveedor falló; vuelve a intentarlo en unos segundos.</div>';
+  return;
+ }
+ if(liveOnly)result=result.filter(g=>g.status?.type?.state==="in"||/live|in progress|en juego|en directo/i.test(g.status?.type?.shortDetail||g.status?.type?.description||""));
  if(favorites.length){try{const favs=await loadFavoriteFixtures(),ids=new Set(result.map(g=>String(g.id)));result.push(...favs.filter(g=>(liveOnly?g.status?.type?.state==="in":true)&&!ids.has(String(g.id))))}catch(e){}}
+ if(requestId!==loadSequence)return;
  const unique=new Set();result=result.filter(g=>{const id=String(g.id);if(unique.has(id))return false;unique.add(id);return true});
  result.sort((a,b)=>new Date(a.date||a.competitions?.[0]?.date||0)-new Date(b.date||b.competitions?.[0]?.date||0));
  games=result;
