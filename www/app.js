@@ -405,17 +405,24 @@ function renderFollowingPage(){
  const edit=$("#editFollowing");if(edit)edit.classList.toggle("hidden",activeFollowingTab!=="teams");
 }
 window.startFollowingEdit=()=>{followingEditing=true;const b=$("#editFollowing");if(b)b.textContent="Listo";renderFollowingPage();renderFavoriteCatalog()};
+function leagueCountry(id,sp){
+ if(sp==="baseball")return {key:"baseball",name:"Béisbol · Estados Unidos",flag:"🇺🇸"};
+ if(sp==="basketball"){if(id==="euroleague")return {key:"europe-basketball",name:"Europa",flag:"🇪🇺"};return {key:"usa-basketball",name:"Estados Unidos",flag:"🇺🇸"};}
+ const prefix=String(id).split(".")[0],map={eng:["eng","Inglaterra","🏴"],esp:["esp","España","🇪🇸"],ger:["ger","Alemania","🇩🇪"],ita:["ita","Italia","🇮🇹"],fra:["fra","Francia","🇫🇷"],ned:["ned","Países Bajos","🇳🇱"],por:["por","Portugal","🇵🇹"],bel:["bel","Bélgica","🇧🇪"],tur:["tur","Turquía","🇹🇷"],sco:["sco","Escocia","🏴"],ksa:["ksa","Arabia Saudí","🇸🇦"],uefa:["uefa","Competiciones europeas","🇪🇺"],afc:["afc","Asia","🌏"],arg:["arg","Argentina","🇦🇷"],mex:["mex","México","🇲🇽"],usa:["usa","Estados Unidos","🇺🇸"],jpn:["jpn","Japón","🇯🇵"],bra:["bra","Brasil","🇧🇷"]};
+ const v=map[prefix]||["other","Otras competiciones","🌍"];return {key:v[0],name:v[1],flag:v[2]};
+}
 function renderLeagueHub(){
  const q=($("#leagueHubSearch")?.value||"").trim().toLowerCase(),follow=$("#leagueHubFollowing"),list=$("#leagueHubList");
  if(!follow||!list)return;
- const all=Object.entries(leagues).flatMap(([sp,arr])=>arr.map(([id,name])=>({sp,id,name,key:sp+"|"+id})));
+ const all=Object.entries(leagues).flatMap(([sp,arr])=>arr.map(([id,name])=>({sp,id,name,key:sp+"|"+id,country:leagueCountry(id,sp)})));
  const saved=all.filter(x=>followedLeagues.includes(x.key));
  follow.innerHTML='<div class="hub-section-title"><b>Siguiendo</b><span>'+saved.length+'</span></div>'+(saved.length?saved.map(x=>'<div class="hub-league-row followed"><button class="hub-league-open" data-open-league="'+x.key+'"><span class="hub-league-icon">'+leagueFlag(x.id)+'</span><span>'+esc(x.name)+'</span></button><button class="hub-follow-toggle selected" data-toggle-league="'+x.key+'" aria-label="Dejar de seguir">✓</button></div>').join(""):'<p class="hub-empty">Todavía no sigues ligas. Añade tus competiciones favoritas.</p>');
- const filtered=all.filter(x=>!q||x.name.toLowerCase().includes(q)||x.sp.includes(q));
- const groups={soccer:"Fútbol",basketball:"Baloncesto",baseball:"Béisbol"};
- list.innerHTML=Object.entries(groups).map(([sp,label])=>{const rows=filtered.filter(x=>x.sp===sp);return rows.length?'<section class="hub-sport-group"><h3>'+({soccer:"⚽ ",basketball:"🏀 ",baseball:"⚾ "}[sp])+label+'</h3>'+rows.map(x=>'<div class="hub-league-row"><button class="hub-league-open" data-open-league="'+x.key+'"><span class="hub-league-icon">'+leagueFlag(x.id)+'</span><span>'+esc(x.name)+'</span></button><button class="hub-follow-toggle '+(followedLeagues.includes(x.key)?"selected":"")+'" data-toggle-league="'+x.key+'" aria-label="Seguir liga">'+(followedLeagues.includes(x.key)?"✓":"+")+'</button></div>').join("")+'</section>':""}).join("")||'<p class="hub-empty">No se encontraron ligas.</p>';
+ const filtered=all.filter(x=>!q||x.name.toLowerCase().includes(q)||x.country.name.toLowerCase().includes(q)||x.sp.includes(q));
+ const countryGroups=new Map();filtered.forEach(x=>{if(!countryGroups.has(x.country.key))countryGroups.set(x.country.key,{...x.country,leagues:[]});countryGroups.get(x.country.key).leagues.push(x)});
+ const ordered=[...countryGroups.values()].sort((a,b)=>a.name.localeCompare(b.name,"es"));
+ list.innerHTML=ordered.map(country=>'<details class="country-accordion" '+(q?'open':'')+'><summary><span class="country-flag">'+country.flag+'</span><b>'+esc(country.name)+'</b><span class="country-count">'+country.leagues.length+'</span><span class="country-chevron">+</span></summary><div class="country-leagues">'+country.leagues.map(x=>'<div class="hub-league-row"><button class="hub-league-open" data-open-league="'+x.key+'"><span class="hub-league-icon">'+leagueFlag(x.id)+'</span><span>'+esc(x.name)+'</span></button><button class="hub-follow-toggle '+(followedLeagues.includes(x.key)?"selected":"")+'" data-toggle-league="'+x.key+'" aria-label="Seguir liga">'+(followedLeagues.includes(x.key)?"✓":"+")+'</button></div>').join("")+'</div></details>').join("")||'<p class="hub-empty">No se encontraron ligas.</p>';
  list.querySelectorAll("[data-open-league]").forEach(b=>b.onclick=()=>{const [sp,id]=b.dataset.openLeague.split("|");sport=sp;fillLeagues();$("#league").value=id;activeLeagueOnly=true;document.querySelectorAll("[data-sport]").forEach(x=>x.classList.toggle("active",x.dataset.sport===sp&&x.dataset.league===id));renderHomeTeams();showPage("home");load()});
- document.querySelectorAll("[data-toggle-league]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.toggleLeague;followedLeagues=followedLeagues.includes(k)?followedLeagues.filter(x=>x!==k):followedLeagues.concat(k);localStorage.setItem("sl-followed-leagues",JSON.stringify(followedLeagues));renderLeagueHub()});
+ list.querySelectorAll("[data-toggle-league]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.toggleLeague;followedLeagues=followedLeagues.includes(k)?followedLeagues.filter(x=>x!==k):followedLeagues.concat(k);localStorage.setItem("sl-followed-leagues",JSON.stringify(followedLeagues));renderLeagueHub()});
 }
 async function loadNews(force=false){
  const box=$("#newsFeed");if(!box)return;const key=sportPath();
