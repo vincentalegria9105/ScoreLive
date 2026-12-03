@@ -682,20 +682,28 @@ function renderRoster(groups,names){
   let first=players.filter(starter),bench=players.filter(p=>!starter(p));
   if(!first.length&&players.length===11){first=players;bench=[]}
   const rank=p=>{const v=pos(p);if(/GK|GOAL|PORTERO/.test(v))return 0;if(/DF|BACK|CB|LB|RB|WB|DEF/.test(v))return 1;if(/MF|MID|DM|CM|AM|MED/.test(v))return 2;return 3};
-  const ranked=[0,1,2,3].map(n=>first.filter(p=>rank(p)===n)).filter(x=>x.length);
+  const formation=String(group.formation||group.formationText||group.displayFormation||"").trim();
   const player=p=>{const athlete=p.athlete||p,photo=athlete.headshot?.href||p.headshot?.href||athlete.images?.[0]?.href||"",rating=p.rating?.displayValue||p.rating?.value||athlete.rating?.displayValue||athlete.rating?.value||"",number=p.jersey||athlete.jersey||p.uniformNumber||"",avatar=photo?'<img class="fotmob-player-photo" src="'+esc(photo)+'" alt="" loading="lazy">':'<span class="fotmob-shirt">'+esc(number)+'</span>';return '<div class="fotmob-player">'+avatar+'<b>'+esc(athlete.displayName||p.displayName||p.fullName||p.name||"Jugador")+'</b>'+(rating?'<small class="player-rating">'+esc(rating)+'</small>':'')+(pos(p)?'<small>'+esc(pos(p))+'</small>':'')+'</div>'};
-  const formation=group.formation||group.formationText||group.displayFormation||"";
+  const formationCounts=formation.match(/^\\s*(\\d{1,2}(?:-\\d{1,2}){2,4})\\s*$/)?.[1].split("-").map(Number).filter(n=>n>0)||[];
+  const byLine=[first.filter(p=>rank(p)===0),...([1,2,3].map(n=>first.filter(p=>rank(p)===n)))];
+  let ranked;
+  if(formationCounts.length&&formationCounts.reduce((a,b)=>a+b,0)===first.length-1){
+   const outfield=first.filter(p=>rank(p)!==0),counts=[1,...formationCounts],rows=[];let offset=0;
+   rows.push(byLine[0].slice(0,1));
+   formationCounts.forEach((count,index)=>{const groupPlayers=outfield.filter(p=>rank(p)===index+1);const ordered=[...groupPlayers,...outfield.filter(p=>rank(p)!==index+1)];rows.push(ordered.slice(offset,offset+count));offset+=count});
+   ranked=rows.filter(row=>row.length);
+  }else ranked=byLine.filter(row=>row.length);
   const coach=group.coach?.displayName||group.coach?.fullName||group.coaches?.[0]?.athlete?.displayName||"No publicado";
   const injuries=[...(Array.isArray(group.injuries)?group.injuries:[]),...(Array.isArray(group.injuredPlayers)?group.injuredPlayers:[]),...(Array.isArray(group.suspendedPlayers)?group.suspendedPlayers:[]),...(Array.isArray(group.suspensions)?group.suspensions:[])].filter(Boolean);
   return {name,first,bench,ranked,formation,coach,injuries,player};
  };
  const h=build(home,0),a=build(away,1);
  if(!h.first.length&&!a.first.length)return '<p>El proveedor todavía no ha entregado los titulares de este partido. No mostraré una formación inventada.</p>';
- const rows=(x,reverse)=>{let r=x.ranked.slice();if(reverse)r=r.reverse();return r.map(row=>'<div class="fotmob-line" style="--players-in-row:'+row.length+'">'+row.map(x.player).join("")+'</div>').join("")};
+ const rows=(x,reverse)=>{let r=x.ranked.slice();if(reverse)r=r.reverse();return r.map((row,index)=>'<div class="fotmob-line" style="--players-in-row:'+row.length+'">'+row.map(x.player).join("")+'</div>').join("")};
  const field='<section class="fotmob-lineup-card tactical-card"><div class="tactical-head"><div><b>'+esc(a.name)+'</b><small>'+esc(a.formation||a.first.length+" titulares")+'</small></div><span>VISITANTE</span><div><b>'+esc(h.name)+'</b><small>'+esc(h.formation||h.first.length+" titulares")+'</small></div></div><div class="fotmob-pitch tactical-pitch"><div class="fotmob-pitch-lines"><i></i><b></b><em></em><small></small></div><div class="tactical-half away-half">'+rows(a,false)+'</div><div class="tactical-half home-half">'+rows(h,true)+'</div></div><div class="tactical-coaches"><span>ENTRENADOR · '+esc(a.coach)+'</span><span>ENTRENADOR · '+esc(h.coach)+'</span></div></section>';
  const bench=(x)=>'<section class="tactical-bench"><h4>SUPLENTES · '+esc(x.name)+'</h4><div class="fotmob-bench">'+(x.bench.length?x.bench.map(x.player).join(""):'<p>Suplentes no publicados</p>')+'</div></section>';
  const injuries=[...a.injuries.map(p=>({p,team:a.name})),...h.injuries.map(p=>({p,team:h.name}))];
- const unavailable=injuries.length?'<section class="tactical-bench"><h4>LESIONADOS Y SUSPENDIDOS</h4><div class="unavailable-players">'+injuries.map(({p,team})=>'<p><b>'+esc(p.athlete?.displayName||p.displayName||p.name||"Jugador")+'</b> · '+esc(team)+' · '+esc(p.type?.description||p.status||p.reason||"No disponible")+'</p>').join("")+'</div></section>':'';
+ const unavailable=injuries.length?'<section class="tactical-bench unavailable-card"><h4>JUGADORES LESIONADOS Y SUSPENDIDOS</h4><div class="unavailable-players">'+injuries.map(({p,team})=>{const athlete=p.athlete||p,photo=athlete.headshot?.href||p.headshot?.href||"",kind=String(p.type?.description||p.status||p.reason||"No disponible"),suspended=/suspens/i.test(kind),avatar=photo?'<img src="'+esc(photo)+'" alt="" loading="lazy">':'<span class="unavailable-initial">'+esc((athlete.displayName||p.displayName||p.name||"?").split(" ").map(x=>x[0]).slice(0,2).join(""))+'</span>';return '<article class="unavailable-player">'+avatar+'<div><b>'+esc(athlete.displayName||p.displayName||p.name||"Jugador")+'</b><small>'+esc(team)+'</small><span class="'+(suspended?"suspension-tag":"injury-tag")+'">'+(suspended?"SUSPENDIDO":"LESIONADO")+'</span><small>'+esc(kind)+'</small></div></article>'}).join("")+'</div></section>':'';
  return '<div class="fotmob-lineups">'+field+bench(a)+bench(h)+unavailable+'</div>';
 }
 function renderItems(items,mapper,empty){
