@@ -259,13 +259,13 @@ async function loadSportScore(){
   const competition=m.competition?.name||m.league?.name||m.competition_name||m.tournament?.name||m.league_name||"";
   const comp=norm(competition);
   const match=available.find(([id,name])=>(aliases[id]||[]).some(a=>comp.includes(norm(a))||norm(a).includes(comp))||norm(name)===comp);
-  const leagueId=match?.[0]||$("#league").value,leagueName=match?.[1]||competition||"Otros partidos";
+  const leagueId=match?.[0]||"other",leagueName=match?.[1]||competition||"Otros partidos";
   const st=m.status?.short||m.status?.name||m.status?.description||m.status||m.state||"Programado";
   const statusText=String(st),state=/live|in progress|playing|en juego|en directo|quarter|inning|half time|halftime|top|bottom/i.test(statusText)?"in":/final|finished|ended|finalizado/i.test(statusText)?"post":"pre";
   const h=m.home_team||m.homeTeam||m.home||m.teams?.home||{},a=m.away_team||m.awayTeam||m.away||m.teams?.away||{};
   return {id:String(m.id||m.match_id||m.slug||i),name:getName(a)+" vs "+getName(h),date:m.date||m.datetime||m.kickoff||m.start_time,status:{type:{state,shortDetail:statusText,detail:statusText}},competitions:[{competitors:[{homeAway:"away",score:m.away_score??m.awayScore??m.scores?.away??"–",team:{displayName:getName(a),logo:a.logo||a.badge||""}},{homeAway:"home",score:m.home_score??m.homeScore??m.scores?.home??"–",team:{displayName:getName(h),logo:h.logo||h.badge||""}}],venue:{fullName:m.venue?.name||m.venue||"Sede no publicada"}}],season:{name:leagueName},_sport:sport,_league:leagueId,_leagueName:leagueName,_source:"sportscore",_slug:m.slug||m.match_slug||""};
  });
- return mapped.filter(g=>(!activeLeagueOnly||g._league===$("#league").value)&&(!liveOnly||isGameLive(g)));
+ return mapped.filter(g=>(!g.date||dateKey(new Date(g.date))===dateKey(selectedDate))&&(!activeLeagueOnly||g._league===$("#league").value)&&(!liveOnly||isGameLive(g)));
 }
 async function loadMlbStatsApi(){
  const date=dateISO(selectedDate);
