@@ -333,3 +333,22 @@ body.light .league-flag{background:#eaf0f6}
 .fotmob-bench .fotmob-player>small{color:var(--muted)}
 .fotmob-bench>p{grid-column:1/-1;color:var(--muted);font-size:11px}
 @media(max-width:390px){.league-card-grid,.home-team-list{grid-template-columns:1fr}.fotmob-pitch,.fotmob-pitch-players{min-height:370px}.fotmob-player>b{font-size:7px}.fotmob-shirt{width:25px;height:25px}}
+
+/* ScoreLive: banderas de ligas y listas ancladas debajo del selector */
+.league-flag-grid{display:flex;gap:9px;overflow-x:auto;padding:5px 2px 14px;scrollbar-width:thin}
+.league-flag-button{flex:0 0 82px;min-height:82px;padding:9px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.league-flag-button>span{font-size:28px;line-height:1.2}
+.league-flag-button small{font-size:9px;line-height:1.2;text-align:center;color:var(--muted);max-width:100%;overflow-wrap:anywhere}
+.league-flag-button.selected{border-color:var(--accent);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--accent)}
+#games{scroll-margin-top:84px}
+.league-accordion[open]>.league-accordion-matches{display:grid;gap:10px}
+body.live-mode #homePage .hero,
+body.live-mode #homePage .sport-banner,
+body.live-mode #homePage .date-line,
+body.live-mode #homePage .date-picker,
+body.live-mode #homePage .home-favorites,
+body.live-mode #homePage .note,
+body.live-mode #homePage .home-leagues>.section-heading,
+body.live-mode #homePage #homeLeagueDirectory{display:none!important}
+body.live-mode #homePage .home-leagues{margin:0;padding:0}
+body.live-mode #homePage #games{display:grid;margin-top:0}
