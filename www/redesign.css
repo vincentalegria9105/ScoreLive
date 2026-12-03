@@ -107,3 +107,6 @@ body.light .league-accordion-count{background:var(--panel2)}
 .player-boxscore th{color:var(--muted);font-size:9px;letter-spacing:.4px}
 .player-boxscore td:first-child,.player-boxscore th:first-child{text-align:left;position:sticky;left:0;background:var(--panel);font-weight:750}
 .player-boxscore tr:last-child td{border-bottom:0}
+
+/* Three destinations in the persistent bottom navigation */
+.bottom-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
