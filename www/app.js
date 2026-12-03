@@ -688,9 +688,9 @@ function renderRoster(groups,names){
   const byLine=[first.filter(p=>rank(p)===0),...([1,2,3].map(n=>first.filter(p=>rank(p)===n)))];
   let ranked;
   if(formationCounts.length&&formationCounts.reduce((a,b)=>a+b,0)===first.length-1){
-   const outfield=first.filter(p=>rank(p)!==0),counts=[1,...formationCounts],rows=[];let offset=0;
-   rows.push(byLine[0].slice(0,1));
-   formationCounts.forEach((count,index)=>{const groupPlayers=outfield.filter(p=>rank(p)===index+1);const ordered=[...groupPlayers,...outfield.filter(p=>rank(p)!==index+1)];rows.push(ordered.slice(offset,offset+count));offset+=count});
+   const ordered=[...byLine[0].slice(0,1),...byLine.slice(1).flat()];
+   const counts=[1,...formationCounts],rows=[];let offset=0;
+   counts.forEach(count=>{rows.push(ordered.slice(offset,offset+count));offset+=count});
    ranked=rows.filter(row=>row.length);
   }else ranked=byLine.filter(row=>row.length);
   const coach=group.coach?.displayName||group.coach?.fullName||group.coaches?.[0]?.athlete?.displayName||"No publicado";
