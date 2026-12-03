@@ -115,6 +115,41 @@ function fillLeagues(){$("#league").innerHTML=leagues[sport].map(([v,n])=>'<opti
 function selectSport(next){sport=next;liveOnly=false;$("#liveOnlyBtn").classList.remove("active");$("#liveOnlyBtn").textContent="● EN VIVO";document.querySelectorAll("[data-sport]").forEach(b=>b.classList.toggle("active",b.dataset.sport===sport));fillLeagues();load()}
 function apiBase(){return "https://site.api.espn.com/apis/site/v2/sports/"+sportPath()}
 async function fetchWithTimeout(url,options={},ms=12000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);try{return await fetch(url,{...options,signal:controller.signal})}finally{clearTimeout(timer)}}
+
+// PitchAPI: la clave permanece en Cloudflare, nunca en la APK ni en localStorage.
+const PITCH_PROXY_URL="https://scorelive.theguardians035019.workers.dev";
+let pitchFixtureIndex=[],pitchMatchCache={};
+async function pitchApiRequest(path,cacheSeconds=60){
+ const cached=pitchMatchCache[path];if(cached&&Date.now()-cached.time<cacheSeconds*1000)return cached.data;
+ const r=await fetchWithTimeout(PITCH_PROXY_URL.replace(/\\/$/,"")+path,{headers:{Accept:"application/json"}},12000);
+ const json=await r.json().catch(()=>({}));
+ if(!r.ok||json.error)throw Error(json.error?.message||json.error||("PitchAPI "+r.status));
+ const data=json.data??json;pitchMatchCache[path]={time:Date.now(),data};return data;
+}
+function pitchName(v){return String(typeof v==="string"?v:(v?.name||v?.display_name||v?.displayName||"")).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+function pitchTeams(m){return {home:pitchName(m.home_team||m.home||m.teams?.home),away:pitchName(m.away_team||m.away||m.teams?.away)}}
+function pitchArray(v,...keys){for(const k of keys)if(Array.isArray(v?.[k]))return v[k];return Array.isArray(v)?v:[]}
+function matchPitchFixture(game){
+ const c=game.competitions?.[0]?.competitors||[],home=c.find(x=>x.homeAway==="home")||c[0]||{},away=c.find(x=>x.homeAway==="away")||c[1]||{},h=pitchName(home.team),a=pitchName(away.team),date=new Date(game.date||c[0]?.date||0).getTime();
+ return pitchFixtureIndex.find(m=>{const t=pitchTeams(m),same=(t.home===h&&t.away===a)||(t.home===a&&t.away===h);if(!same)return false;const md=new Date(m.time_utc||m.kickoff_utc||m.date||0).getTime();return !date||!md||Math.abs(date-md)<36*60*60*1000})||null;
+}
+function pitchLineupGroups(raw){
+ const d=raw?.data??raw??{},sides=[d.home,d.away].filter(Boolean);
+ return sides.map(side=>{
+  const starters=pitchArray(side,"starters","starting_xi","startingXI"),bench=pitchArray(side,"bench","substitutes");
+  const player=p=>({displayName:p.name||p.player?.name||p.display_name||"Jugador",jersey:p.shirt_number??p.number??p.jersey_number??"",starter:true,position:{abbreviation:p.position||p.position_name||""},pitch_x:p.pitch_x,pitch_y:p.pitch_y});
+  return {team:{displayName:side.team?.name||side.team_name||side.name||"Equipo"},formation:side.formation||"",confirmed:side.confirmed===true,coach:{displayName:typeof side.coach==="string"?side.coach:side.coach?.name||""},roster:[...starters.map(player),...bench.map(p=>({...player(p),starter:false}))]};
+ });
+}
+function pitchStatsTeams(raw){
+ const d=raw?.data??raw??{};
+ return pitchArray(d,"teams","sides").map(t=>({team:{displayName:t.team?.name||t.team_name||t.name||"Equipo"},statistics:pitchArray(t,"statistics","stats").map(s=>({name:s.name||s.label||s.key||s.metric||"Estadística",displayValue:String(s.display_value??s.displayValue??s.value??s.total??"—")}))}));
+}
+function pitchEventItems(raw){
+ const d=raw?.data??raw??{};
+ return pitchArray(d,"events","items").map((e,i)=>({id:e.id||i,clock:{displayValue:[e.minute!=null?e.minute+"'":"",e.added_time?("+"+e.added_time):""].join("")},type:{text:e.type||e.event_type||e.kind||"Evento"},text:e.description||e.detail||e.type||e.event_type||"",shortText:e.player?.name||e.player_name||"",team:{displayName:e.team?.name||e.team_name||""}}));
+}
+
 async function sportApiRequest(path,cacheSeconds=90){
  const key=sportApiKey.trim();if(!key)throw Error("Falta la clave gratuita de SportAPI");
  const cached=sportApiCache[path];if(cached&&Date.now()-cached.time<cacheSeconds*1000)return cached.data;
@@ -199,6 +234,14 @@ async function load(){
  if(!navigator.onLine){updateNetworkStatus();$("#games").innerHTML="<div class=empty>Estás sin conexión a internet. Conéctate para consultar los marcadores en directo.</div>";return}
  updateNetworkStatus();$("#games").innerHTML='<div class="loading">Cargando partidos de las ligas…</div>';
  const selectedDay=liveOnly?dateKey(new Date()):dateKey(selectedDate);
+  pitchFixtureIndex=[];
+  if(requestedSport==="soccer"){
+   try{
+    const utcDay=new Date(Date.UTC(selectedDate.getFullYear(),selectedDate.getMonth(),selectedDate.getDate())).toISOString().slice(0,10);
+    const pitch=await pitchApiRequest("/v1/date/"+utcDay+"?status=all",45);
+    pitchFixtureIndex=pitchArray(pitch,"matches","fixtures","items");
+   }catch(e){/* Marcadores alternativos siguen funcionando si el proxy aún no está activo. */}
+  }
  let sportApiGames=[];
  if(sportApiKey&&!liveOnly){
   try{
@@ -241,6 +284,7 @@ async function load(){
  if(liveOnly)result=result.filter(isGameLive);
  if(favorites.length){try{const favs=await loadFavoriteFixtures(),ids=new Set(result.map(g=>String(g.id)));result.push(...favs.filter(g=>(liveOnly?isGameLive(g):true)&&!ids.has(String(g.id))))}catch(e){}}
  if(requestId!==loadSequence)return;
+ if(requestedSport==="soccer"&&pitchFixtureIndex.length){result=result.map(g=>{if((g._sport||requestedSport)!=="soccer")return g;const p=matchPitchFixture(g);return p?{...g,_pitchApiId:p.id||p.match_id||p.fixture_id,_pitchApi:p}:g;});}
  const unique=new Set();result=result.filter(g=>{const id=[g._sport||requestedSport,g._league||"",String(g.id)].join("|");if(unique.has(id))return false;unique.add(id);return true});
  result.sort((a,b)=>new Date(a.date||a.competitions?.[0]?.date||0)-new Date(b.date||b.competitions?.[0]?.date||0));
  games=result;
@@ -539,7 +583,14 @@ async function loadSummary(force=false){
    const url=apiBase()+"/summary?event="+encodeURIComponent(id);
    const r=await fetch(url);if(!r.ok)throw Error("summary unavailable");currentSummary=await r.json();try{const pr=await fetch(apiBase()+"/playbyplay?event="+encodeURIComponent(id));if(pr.ok){const pb=await pr.json();currentSummary.plays=currentSummary.plays||pb.plays||pb;currentSummary.commentary=currentSummary.commentary||pb.commentary||null;}}catch(e){}
   }
-  summaryCache[cacheKey]=currentSummary;recordPossession();
+  if(currentGame?._pitchApiId){
+    const pid=encodeURIComponent(currentGame._pitchApiId),paths=["","/lineups","/stats","/events","/momentum","/h2h","/shots"];
+    const extras=await Promise.allSettled(paths.map(p=>pitchApiRequest("/v1/matches/"+pid+p,90)));
+    const val=i=>extras[i]?.status==="fulfilled"?(extras[i].value?.data??extras[i].value):null;
+    const match=val(0)||{},lineups=val(1),stats=val(2),events=val(3),momentum=val(4),h2h=val(5),shots=val(6);
+    currentSummary={...currentSummary,...match,probableLineups:pitchLineupGroups(lineups),boxscore:{...(currentSummary.boxscore||{}),teams:pitchStatsTeams(stats)},plays:{items:pitchEventItems(events)},momentum:pitchArray(momentum,"momentum","points","items"),headToHead:pitchArray(h2h,"meetings","matches","history","items"),shots:pitchArray(shots,"shots","items"),pitchApi:{available:true,match,lineups,stats,events,momentum,h2h,shots}};
+   }
+   summaryCache[cacheKey]=currentSummary;recordPossession();
  }catch(e){currentSummary={};}
 }
 function extractMatchEvents(summary){
