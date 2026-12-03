@@ -186,11 +186,12 @@ function collectTeamObjects(data) {
  const visit=node=>{
   if(!node||typeof node!=="object")return;
   if(Array.isArray(node)){node.forEach(visit);return;}
-  const candidate=node.team&&typeof node.team==="object"?node.team:node;
+  const wrapped=!!(node.team&&typeof node.team==="object");
+  const candidate=wrapped?node.team:node;
   const name=candidate.displayName||candidate.display_name||candidate.fullName||candidate.name||candidate.shortDisplayName;
-  const id=candidate.id||candidate.uid||candidate.slug;
-  const looksLikeTeam=!!(candidate.abbreviation||candidate.shortDisplayName||candidate.logo||candidate.logos||candidate.color||candidate.alternateColor||candidate.location||candidate.record||candidate.isActive!==undefined);
-  if(name&&id&&looksLikeTeam){
+  const id=candidate.id??candidate.uid??candidate.slug;
+  const looksLikeTeam=wrapped||!!(candidate.abbreviation||candidate.shortDisplayName||candidate.logo||candidate.logos||candidate.color||candidate.alternateColor||candidate.location||candidate.record||candidate.isActive!==undefined);
+  if(name&&id!==undefined&&id!==null&&looksLikeTeam){
    const key=String(id);if(!seen.has(key)){seen.add(key);found.push(candidate);}
   }
   Object.values(node).forEach(visit);
@@ -198,30 +199,41 @@ function collectTeamObjects(data) {
  visit(data);return found;
 }
 async function loadFavoriteCatalog(force=false){
+ if(favoriteCatalogLoading)return;
  if(favoriteCatalog.length&&!force){renderFavoriteCatalog();renderHomeTeams();return;}
+ favoriteCatalogLoading=true;
  const box=$("#favoriteTeams");if(box)box.innerHTML='<div class="loading">Cargando ligas y equipos…</div>';
  const all=Object.entries(leagues).flatMap(([sp,arr])=>arr.map(([lg,name])=>({sp,lg,name})));
  const collected=[];
- for(let i=0;i<all.length;i+=8){
-  const batch=all.slice(i,i+8);
-  const results=await Promise.allSettled(batch.map(async league=>{
-   const path=league.sp==="baseball"?"baseball/mlb":league.sp+"/"+league.lg;
-   const base="https://site.api.espn.com/apis/site/v2/sports/"+path;
-   let teams=[];
-   for(const url of [base+"/teams?limit=1000",base+"/teams"]){
-    try{const r=await fetch(url);if(r.ok){const data=await r.json();teams=collectTeamObjects(data);if(teams.length)break;}}catch(e){}
-   }
-   if(!teams.length){
-    try{const r=await fetch(base+"/scoreboard?dates="+dateKey(selectedDate)+"&limit=500");if(r.ok){const d=await r.json();teams=(d.events||[]).flatMap(g=>(g.competitions?.[0]?.competitors||[]).map(x=>x.team).filter(Boolean));}}catch(e){}
-   }
-   return teams.map(team=>({team,sp:league.sp,lg:league.lg,league:league.name}));
-  }));
-  collected.push(...results.filter(x=>x.status==="fulfilled").flatMap(x=>x.value));
- }
- const seen=new Set();
- favoriteCatalog=collected.filter(x=>{const k=favoriteKey(x.team,x.sp,x.lg);if(!x.team||!k.split("|").pop()||seen.has(k))return false;seen.add(k);return true;});
- renderFavoriteCatalog();renderHomeTeams();renderFavoriteLeagueDirectory();
- if(!favoriteCatalog.length&&box)box.innerHTML='<p class="empty">No se pudo obtener el catálogo de equipos. Comprueba tu conexión y toca Reintentar.</p><button class="retry-catalog" onclick="loadFavoriteCatalog(true)">↻ Reintentar</button>';
+ try{
+  for(let i=0;i<all.length;i+=5){
+   const batch=all.slice(i,i+5);
+   const results=await Promise.allSettled(batch.map(async league=>{
+    const path=league.sp==="baseball"?"baseball/mlb":league.sp+"/"+league.lg;
+    const base="https://site.api.espn.com/apis/site/v2/sports/"+path;
+    let teams=[];
+    for(const suffix of ["/teams?limit=1000","/teams?limit=500","/teams"]){
+     try{const r=await fetch(base+suffix);if(r.ok){const data=await r.json();teams=collectTeamObjects(data);if(teams.length)break;}}catch(e){}
+    }
+    if(!teams.length){
+     for(const day of [dateKey(new Date()),dateKey(selectedDate)]){
+      try{const r=await fetch(base+"/scoreboard?dates="+day+"&limit=500");if(r.ok){const d=await r.json();teams=(d.events||[]).flatMap(g=>(g.competitions?.[0]?.competitors||[]).map(x=>x.team).filter(Boolean));if(teams.length)break;}}catch(e){}
+     }
+    }
+    return teams.map(team=>({team,sp:league.sp,lg:league.lg,league:league.name}));
+   }));
+   collected.push(...results.filter(x=>x.status==="fulfilled").flatMap(x=>x.value));
+  }
+  const seen=new Set();
+  favoriteCatalog=collected.filter(x=>{
+   const id=x.team?.id??x.team?.uid??x.team?.slug;
+   const key=[x.sp,x.lg,String(id??x.team?.displayName??x.team?.name??"")].join("|");
+   if(!x.team||!String(id??x.team?.displayName??x.team?.name??"").trim()||seen.has(key))return false;
+   seen.add(key);return true;
+  });
+  renderFavoriteCatalog();renderHomeTeams();renderFavoriteLeagueDirectory();
+  if(!favoriteCatalog.length&&box)box.innerHTML='<p class="empty">No se pudo cargar el catálogo de equipos. Comprueba la conexión y toca Reintentar.</p><button class="retry-catalog" onclick="loadFavoriteCatalog(true)">↻ Reintentar</button>';
+ }finally{favoriteCatalogLoading=false;}
 }
 function renderHomeTeams(){
  const favBox=$("#homeFavoriteTeams");
