@@ -361,7 +361,7 @@ async function loadFavoriteCatalog(force=false){
    seen.add(key);return true;
   });
   renderFavoriteCatalog();renderHomeTeams();renderFavoriteLeagueDirectory();
-  if(!favoriteCatalog.length&&box)box.innerHTML='<p class="empty">No se pudo cargar el catálogo de equipos. Comprueba la conexión y toca Reintentar.</p><button class="retry-catalog" onclick="loadFavoriteCatalog(true)">↻ Reintentar</button>';
+  if(!favoriteCatalog.length&&box)box.innerHTML='<p class="empty">No se pudo cargar el catálogo de equipos. Conecta SportAPI desde Configuración para disponer de las listas completas.</p><button class="retry-catalog" onclick="showPage(\'settingsPage\')">Configurar proveedor</button><button class="retry-catalog" onclick="loadFavoriteCatalog(true)">↻ Reintentar</button>';
  }finally{favoriteCatalogLoading=false;}
 }
 function renderHomeTeams(){
