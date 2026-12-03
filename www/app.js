@@ -291,11 +291,39 @@ function collectTeamObjects(data) {
  };
  visit(data);return found;
 }
+async function loadSportApiFavoriteCatalog(){
+ const out=[];
+ const football=await sportApiRequest('/leagues',3600);
+ const allFootball=(football.data||[]).flatMap(c=>c.leagues||[]);
+ const mapped=(leagues.soccer||[]).map(([id,name])=>({sp:'soccer',lg:id,name,api:allFootball.find(x=>sportApiLeagueMatches(id,name,x))})).filter(x=>x.api);
+ for(let i=0;i<mapped.length;i+=5){
+  const batch=mapped.slice(i,i+5);
+  const results=await Promise.allSettled(batch.map(async x=>{
+   const d=await sportApiRequest('/leagues/'+x.api.id,3600);
+   return (d.teams||[]).map(t=>({team:{id:t.id,name:t.name,displayName:t.name,logo:t.id?'https://sportapi.ai/api/teams/'+t.id+'/logo':''},sp:x.sp,lg:x.lg,league:x.name}));
+  }));
+  out.push(...results.filter(x=>x.status==='fulfilled').flatMap(x=>x.value));
+ }
+ const basketball=await Promise.allSettled((leagues.basketball||[]).map(async ([lg,name])=>{
+  const d=await sportApiRequest('/basketball/leagues/'+lg,3600),teams=d.data?.teams||d.teams||[];
+  return teams.map(t=>({team:{id:t.id,name:t.name,displayName:t.name,abbreviation:t.abbreviation||'',logo:t.logo_url||''},sp:'basketball',lg,league:name}));
+ }));
+ out.push(...basketball.filter(x=>x.status==='fulfilled').flatMap(x=>x.value));
+ try{const r=await fetch('https://statsapi.mlb.com/api/v1/teams?sportIds=1');if(r.ok){const d=await r.json();out.push(...(d.teams||[]).map(t=>({team:{id:t.id,name:t.name,displayName:t.name,abbreviation:t.abbreviation||'',logo:t.id?'https://www.mlbstatic.com/team-logos/'+t.id+'.svg':''},sp:'baseball',lg:'mlb',league:'Major League Baseball'})));}}catch(e){}
+ const seen=new Set();
+ return out.filter(x=>{const k=[x.sp,x.lg,String(x.team?.id||x.team?.name)].join('|');if(!x.team?.name||seen.has(k))return false;seen.add(k);return true});
+}
 async function loadFavoriteCatalog(force=false){
  if(favoriteCatalogLoading)return;
  if(favoriteCatalog.length&&!force){renderFavoriteCatalog();renderHomeTeams();return;}
  favoriteCatalogLoading=true;
- const box=$("#favoriteTeams");if(box)box.innerHTML='<div class="loading">Cargando ligas y equipos…</div>';
+ const box=$("#favoriteTeams");
+ if(sportApiKey){
+  try{
+   const apiTeams=await loadSportApiFavoriteCatalog();
+   if(apiTeams.length){favoriteCatalog=apiTeams;renderFavoriteCatalog();renderHomeTeams();renderFavoriteLeagueDirectory();return;}
+  }catch(e){if(box)box.innerHTML='<p class="empty">SportAPI no pudo cargar el catálogo. Comprueba la clave y vuelve a intentarlo.</p>';}
+ }
  const all=Object.entries(leagues).flatMap(([sp,arr])=>arr.map(([lg,name])=>({sp,lg,name})));
  const collected=[];
  try{
