@@ -480,7 +480,7 @@ function renderPeriodScoreStrip(game){
  if(rows.length<2||!rows.some(x=>x.scores.length))return "";
  const kind=game._sport||"soccer",count=Math.max(...rows.map(x=>x.scores.length));
  const labels=Array.from({length:count},(_,i)=>kind==="basketball"?"Q"+(i+1):kind==="baseball"?String(i+1):(["1T","2T"][i]||String(i+1)));
- return '<div class="period-score-strip"><div class="period-score-label">'+(kind==="basketball"?"POR CUARTOS":kind==="baseball"?"POR ENTRADAS":"PARCIALES")+'</div><div class="period-score-grid"><span></span>'+labels.map(x=>'<b>'+x+'</b>').join("")+'<b>T</b>'+rows.map(row=>'<span>'+esc(row.name)+'</span>'+labels.map((_,i)=>'<b>'+esc(row.scores[i]?.displayValue??row.scores[i]?.value??row.scores[i]?.score??"–")+'</b>').join("")+'<strong>'+esc(row.total)+'</strong>').join("")+'</div></div>';
+ return '<div class="period-score-strip"><div class="period-score-label">'+(kind==="basketball"?"POR CUARTOS":kind==="baseball"?"POR ENTRADAS":"PARCIALES")+'</div><div class="period-score-grid" style="--period-count:'+count+'"><span></span>'+labels.map(x=>'<b>'+x+'</b>').join("")+'<b>T</b>'+rows.map(row=>'<span>'+esc(row.name)+'</span>'+labels.map((_,i)=>'<b>'+esc(row.scores[i]?.displayValue??row.scores[i]?.value??row.scores[i]?.score??"–")+'</b>').join("")+'<strong>'+esc(row.total)+'</strong>').join("")+'</div></div>';
 }
 window.details=async i=>{
  currentGame=games[i];if(currentGame?._sport){sport=currentGame._sport;fillLeagues();if(currentGame._league)$("#league").value=currentGame._league;}currentSummary=null;
