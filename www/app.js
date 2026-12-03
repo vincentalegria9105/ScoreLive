@@ -411,6 +411,7 @@ function renderFollowingPage(){
  const sel=$("#favoriteLeagues");if(sel)sel.classList.toggle("hidden",activeFollowingTab!=="teams"||!followingEditing);
  const edit=$("#editFollowing");if(edit)edit.classList.toggle("hidden",activeFollowingTab!=="teams");
 }
+window.startFollowingEdit=()=>{followingEditing=true;const b=$("#editFollowing");if(b)b.textContent="Listo";renderFollowingPage();renderFavoriteCatalog()};
 function renderLeagueHub(){
  const q=($("#leagueHubSearch")?.value||"").trim().toLowerCase(),follow=$("#leagueHubFollowing"),list=$("#leagueHubList");
  if(!follow||!list)return;
@@ -437,7 +438,7 @@ async function loadNews(force=false){
 function renderFavoriteCatalog(){
  const box=$("#favoriteTeams");if(!box)return;const q=($("#favoriteSearch").value||"").toLowerCase(),lg=$("#favoriteLeagues").value||"all";
  const items=favoriteCatalog.filter(x=>(followingEditing||isFav(x.team,x.sp,x.lg))&&(lg==="all"||lg===x.sp+"|"+x.lg)&&(!q||String(x.team?.displayName||x.team?.name||"").toLowerCase().includes(q)||x.league.toLowerCase().includes(q)));
- box.innerHTML=items.length?items.map(x=>'<button class="favorite-team" data-key="'+esc(favoriteKey(x.team,x.sp,x.lg))+'"><span>'+crest(x.team)+'<span><b>'+esc(x.team?.displayName||x.team?.name||"Equipo")+'</b><small>'+esc(leagueFlag(x.lg)+' '+x.league)+'</small></span></span><strong>'+(isFav(x.team,x.sp,x.lg)?"★":"☆")+'</strong></button>').join(""):(!followingEditing?'<div class="following-empty"><p>Empieza siguiendo tus equipos favoritos para verlos aquí.</p><button type="button" onclick="followingEditing=true;document.getElementById(\'editFollowing\').textContent=\'Listo\';renderFollowingPage();renderFavoriteCatalog()">＋ Añadir equipos</button></div>':'<p class="empty">No hay equipos para mostrar con ese filtro.</p>');
+ box.innerHTML=items.length?items.map(x=>'<button class="favorite-team" data-key="'+esc(favoriteKey(x.team,x.sp,x.lg))+'"><span>'+crest(x.team)+'<span><b>'+esc(x.team?.displayName||x.team?.name||"Equipo")+'</b><small>'+esc(leagueFlag(x.lg)+' '+x.league)+'</small></span></span><strong>'+(isFav(x.team,x.sp,x.lg)?"★":"☆")+'</strong></button>').join(""):(!followingEditing?'<div class="following-empty"><p>Empieza siguiendo tus equipos favoritos para verlos aquí.</p><button type="button" onclick="startFollowingEdit()">＋ Añadir equipos</button></div>':'<p class="empty">No hay equipos para mostrar con ese filtro.</p>');
  box.querySelectorAll("[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key;favorites=favorites.includes(k)?favorites.filter(x=>x!==k):favorites.concat(k);localStorage.setItem("sl-favorites",JSON.stringify(favorites));renderFavoriteCatalog();renderHomeTeams();render()});
  $("#favoriteCount").textContent=favoriteCatalog.filter(x=>isFav(x.team,x.sp,x.lg)).length+" equipos seguidos";renderFollowingPage();
 }
