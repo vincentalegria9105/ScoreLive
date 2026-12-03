@@ -648,7 +648,7 @@ function metricValue(stats,patterns){const list=Array.isArray(stats)?stats:[];co
 function renderMatchMomentum(summary){
  const candidates=[summary?.momentum,summary?.inertia,summary?.momentumChart,summary?.momentum_chart,summary?.gameMomentum,summary?.winProbability?.momentum,summary?.statistics?.momentum];let series=null;
  for(const c of candidates){const a=Array.isArray(c)?c:(c?.data||c?.points||c?.series?.[0]?.data||c?.values);if(Array.isArray(a)&&a.length>1){series=a;break}}
- const head='<div class="momentum-title"><b>Inercia</b><span>'+(currentGame?.status?.type?.state==="in"?'EN VIVO':currentGame?.status?.type?.state==="post"?'FINALIZADO':'PARTIDO')+'</span></div>';
+ const head='<div class="momentum-title"><b>Inercia del partido</b><span>'+(currentGame?.status?.type?.state==="in"?'EN VIVO':currentGame?.status?.type?.state==="post"?'FINALIZADO':'PARTIDO')+'</span></div>';
  if(!series)return '<section class="momentum-card">'+head+'<div class="momentum-empty">La fuente no proporciona una serie de inercia para este encuentro.<small>El gráfico se completará cuando el proveedor publique datos de dominio por minuto. No se inventan valores.</small></div></section>';
  const values=series.map((p,i)=>({x:Number(p.minute??p.time??p.x??p.period??i),y:Number(p.value??p.momentum??p.inertia??p.y??p.home??p.homeValue)})).filter(p=>Number.isFinite(p.y));
  if(values.length<2)return '<section class="momentum-card">'+head+'<div class="momentum-empty">Datos de inercia insuficientes.</div></section>';
