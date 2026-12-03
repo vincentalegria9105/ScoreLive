@@ -106,7 +106,7 @@ function init(){
  $("#favoriteLeagues").addEventListener("change",renderFavoriteCatalog);
  fillLeagues();renderHomeTeams();if($("#sportApiKeyInput"))$("#sportApiKeyInput").value=sportApiKey;$("#favoriteLeagues").innerHTML='<option value="all">Todas las ligas</option>'+Object.entries(leagues).flatMap(([sp,arr])=>arr.map(([id,n])=>'<option value="'+sp+"|"+id+'">'+n+'</option>')).join("");renderDateStrip();renderFavoriteLeagueDirectory();load();loadFavoriteCatalog();
  // Actualiza los marcadores automáticamente mientras la app está visible.
- setInterval(()=>{if(!document.hidden){load().then(()=>refreshOpenMatch())}},120000);
+ setInterval(()=>{if(!document.hidden){load().then(()=>refreshOpenMatch())}},30000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
  if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
@@ -584,7 +584,7 @@ async function loadSummary(force=false){
    const r=await fetch(url);if(!r.ok)throw Error("summary unavailable");currentSummary=await r.json();try{const pr=await fetch(apiBase()+"/playbyplay?event="+encodeURIComponent(id));if(pr.ok){const pb=await pr.json();currentSummary.plays=currentSummary.plays||pb.plays||pb;currentSummary.commentary=currentSummary.commentary||pb.commentary||null;}}catch(e){}
   }
   if(currentGame?._pitchApiId){
-    const pid=encodeURIComponent(currentGame._pitchApiId),paths=["","/lineups","/stats","/events","/momentum","/h2h","/shots"];
+    const pid=encodeURIComponent(currentGame._pitchApiId),isLive=currentGame?.status?.type?.state==="in",paths=[isLive?"/live":"","/lineups","/stats","/events","/momentum","/h2h","/shots"];
     const extras=await Promise.allSettled(paths.map(p=>pitchApiRequest("/v1/matches/"+pid+p,90)));
     const val=i=>extras[i]?.status==="fulfilled"?(extras[i].value?.data??extras[i].value):null;
     const match=val(0)||{},lineups=val(1),stats=val(2),events=val(3),momentum=val(4),h2h=val(5),shots=val(6);
