@@ -111,6 +111,7 @@ function leagueFlag(id){const map={"eng":"\u{1F3F4}\u{E0067}\u{E006E}\u{E0067}\u
 function fillLeagues(){$("#league").innerHTML=leagues[sport].map(([v,n])=>'<option value="'+v+'">'+leagueFlag(v)+' '+n+'</option>').join("")}
 function selectSport(next){sport=next;liveOnly=false;$("#liveOnlyBtn").classList.remove("active");$("#liveOnlyBtn").textContent="● EN VIVO";document.querySelectorAll("[data-sport]").forEach(b=>b.classList.toggle("active",b.dataset.sport===sport));fillLeagues();load()}
 function apiBase(){return "https://site.api.espn.com/apis/site/v2/sports/"+sportPath()}
+async function fetchWithTimeout(url,options={},ms=12000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);try{return await fetch(url,{...options,signal:controller.signal})}finally{clearTimeout(timer)}}
 async function sportApiRequest(path,cacheSeconds=90){
  const key=sportApiKey.trim();if(!key)throw Error("Falta la clave gratuita de SportAPI");
  const cached=sportApiCache[path];if(cached&&Date.now()-cached.time<cacheSeconds*1000)return cached.data;
@@ -208,7 +209,7 @@ async function load(){
   const batch=sources.slice(i,i+6);
   const got=await Promise.allSettled(batch.map(async item=>{
    const url="https://site.api.espn.com/apis/site/v2/sports/"+item.path+"/scoreboard?dates="+selectedDay+"&limit=500";
-   const r=await fetch(url);
+   const r=await fetchWithTimeout(url,{},12000);
    if(!r.ok)throw Error("ESPN "+r.status+" · "+item.path);
    const d=await r.json();
    return (d.events||[]).map(g=>({...g,_sport:item.sp,_league:item.lg,_leagueName:item.name}));
@@ -335,16 +336,19 @@ async function loadFavoriteCatalog(force=false){
     const base="https://site.api.espn.com/apis/site/v2/sports/"+path;
     let teams=[];
     for(const suffix of ["/teams?limit=1000","/teams?limit=500","/teams"]){
-     try{const r=await fetch(base+suffix);if(r.ok){const data=await r.json();teams=collectTeamObjects(data);if(teams.length)break;}}catch(e){}
+     try{const r=await fetchWithTimeout(base+suffix,{},9000);if(r.ok){const data=await r.json();teams=collectTeamObjects(data);if(teams.length)break;}}catch(e){}
     }
     if(!teams.length){
      for(const day of [dateKey(new Date()),dateKey(selectedDate)]){
-      try{const r=await fetch(base+"/scoreboard?dates="+day+"&limit=500");if(r.ok){const d=await r.json();teams=(d.events||[]).flatMap(g=>(g.competitions?.[0]?.competitors||[]).map(x=>x.team).filter(Boolean));if(teams.length)break;}}catch(e){}
+      try{const r=await fetchWithTimeout(base+"/scoreboard?dates="+day+"&limit=500",{},9000);if(r.ok){const d=await r.json();teams=(d.events||[]).flatMap(g=>(g.competitions?.[0]?.competitors||[]).map(x=>x.team).filter(Boolean));if(teams.length)break;}}catch(e){}
      }
     }
     return teams.map(team=>({team,sp:league.sp,lg:league.lg,league:league.name}));
    }));
    collected.push(...results.filter(x=>x.status==="fulfilled").flatMap(x=>x.value));
+  }
+  if(!collected.some(x=>x.sp==="baseball")){
+   try{const r=await fetchWithTimeout("https://statsapi.mlb.com/api/v1/teams?sportIds=1",{},10000);if(r.ok){const d=await r.json();collected.push(...(d.teams||[]).map(t=>({team:{id:t.id,name:t.name,displayName:t.name,abbreviation:t.abbreviation||"",logo:t.id?"https://www.mlbstatic.com/team-logos/"+t.id+".svg":""},sp:"baseball",lg:"mlb",league:"Major League Baseball"})));}}catch(e){}
   }
   const seen=new Set();
   favoriteCatalog=collected.filter(x=>{
