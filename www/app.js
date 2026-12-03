@@ -85,8 +85,8 @@ function init(){
  const saved=localStorage.getItem("sl-color");if(saved)setColor(saved);
  applyTheme(localStorage.getItem("sl-theme")||"dark");applyLanguage(localStorage.getItem("sl-language")||"es");
  $("#dateLine").textContent="PARTIDOS DEL DÍA SELECCIONADO";renderDateStrip();
- $("#liveOnlyBtn").onclick=()=>{liveOnly=!liveOnly;$("#liveOnlyBtn").classList.toggle("active",liveOnly);$("#liveOnlyBtn").textContent=liveOnly?"● TODOS LOS DEPORTES EN VIVO · TOCAR PARA QUITAR":"● EN VIVO";load()};
- $("#league").onchange=()=>{activeLeagueOnly=true;renderHomeTeams();document.querySelectorAll("[data-sport]").forEach(b=>b.classList.toggle("active",b.dataset.sport===sport&&b.dataset.league===$("#league").value));load()};$("#refresh").onclick=load;document.querySelectorAll("[data-sport]").forEach(b=>b.onclick=()=>{sport=b.dataset.sport;activeLeagueOnly=!!b.dataset.league;liveOnly=false;$("#liveOnlyBtn").classList.remove("active");$("#liveOnlyBtn").textContent="● EN VIVO";fillLeagues();$("#league").value=b.dataset.league||leagues[sport][0][0];document.querySelectorAll("[data-sport]").forEach(x=>x.classList.toggle("active",x===b));load()});
+ $("#liveOnlyBtn").onclick=()=>{liveOnly=!liveOnly;document.body.classList.toggle("live-mode",liveOnly);$("#liveOnlyBtn").classList.toggle("active",liveOnly);$("#liveOnlyBtn").textContent=liveOnly?"● TODOS LOS DEPORTES EN VIVO · TOCAR PARA QUITAR":"● EN VIVO";load()};
+ $("#league").onchange=()=>{activeLeagueOnly=true;renderHomeTeams();document.querySelectorAll("[data-sport]").forEach(b=>b.classList.toggle("active",b.dataset.sport===sport&&b.dataset.league===$("#league").value));load()};$("#refresh").onclick=load;document.querySelectorAll("[data-sport]").forEach(b=>b.onclick=()=>{sport=b.dataset.sport;activeLeagueOnly=!!b.dataset.league;liveOnly=false;document.body.classList.remove("live-mode");$("#liveOnlyBtn").classList.remove("active");$("#liveOnlyBtn").textContent="● EN VIVO";fillLeagues();$("#league").value=b.dataset.league||leagues[sport][0][0];document.querySelectorAll("[data-sport]").forEach(x=>x.classList.toggle("active",x===b));renderHomeTeams();load()});
  $("#themeBtn").onclick=()=>applyTheme(document.body.classList.contains("light")?"dark":"light");
  $("#settingsBtn").onclick=()=>showPage("settingsPage");
  $("#themeSelect").value=localStorage.getItem("sl-theme")||"dark";
@@ -195,7 +195,7 @@ async function load(){
  const requestId=++loadSequence,requestedSport=sport;
  if(!navigator.onLine){updateNetworkStatus();$("#games").innerHTML="<div class=empty>Estás sin conexión a internet. Conéctate para consultar los marcadores en directo.</div>";return}
  updateNetworkStatus();$("#games").innerHTML='<div class="loading">Cargando partidos de las ligas…</div>';
- const selectedDay=dateKey(selectedDate);
+ const selectedDay=liveOnly?dateKey(new Date()):dateKey(selectedDate);
  if(sportApiKey){
   try{
    let apiGames=await loadSportApiMatches(requestedSport,selectedDay);
@@ -409,7 +409,7 @@ function render(){
  const byLeague=new Map();
  (activeLeagueOnly?(leagues[sport]||[]).filter(([id])=>id===$("#league").value):(leagues[sport]||[])).forEach(([id,name])=>byLeague.set(id,{id,name,games:[]}));
  games.forEach(g=>{const sp=g._sport||sport;if(sp!==sport&&!liveOnly)return;const id=g._league||$("#league").value;if(activeLeagueOnly&&id!==$("#league").value)return;let group=byLeague.get(id);if(!group){group={id,name:g._leagueName||g.season?.name||id,games:[]};byLeague.set(id,group)}group.games.push(g)});
- if(!games.length&&!sportApiKey){box.innerHTML='<div class="empty">Para cargar el calendario completo de fútbol, NBA y Euroliga, conecta la API gratuita de SportAPI desde Configuración. <button type="button" onclick="showPage(\'settingsPage\')">Configurar proveedor</button></div>';return;}
+ if(!games.length&&!sportApiKey&&!liveOnly){box.innerHTML='<div class="empty">Para cargar el calendario completo de fútbol, NBA y Euroliga, conecta la API gratuita de SportAPI desde Configuración. <button type="button" onclick="showPage(\'settingsPage\')">Configurar proveedor</button></div>';return;}
  const groups=[...byLeague.values()];
  if(!groups.length){box.innerHTML='<div class="empty">No hay ligas disponibles.</div>';return}
  box.innerHTML=groups.map(group=>{
